@@ -1,0 +1,5332 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>客户健康档案</title>
+  <style>
+    :root {
+      --bg-top: #f8f6f1;
+      --bg-bottom: #eef3ee;
+      --card: rgba(255, 255, 255, 0.92);
+      --section: rgba(248, 250, 247, 0.95);
+      --border: rgba(115, 141, 127, 0.18);
+      --line: rgba(115, 141, 127, 0.14);
+      --text: #26352d;
+      --muted: #6e7f75;
+      --accent: #789382;
+      --accent-deep: #5f7868;
+      --accent-soft: #edf4ef;
+      --shadow: 0 20px 45px rgba(67, 89, 76, 0.08);
+      --space-1: 8px;
+      --space-2: 12px;
+      --space-3: 16px;
+      --space-4: 20px;
+      --space-5: 24px;
+      --space-6: 30px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(178, 202, 184, 0.22), transparent 30%),
+        linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 48px 24px 60px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 38px;
+      box-shadow: 0 20px 40px rgba(67, 89, 76, 0.08);
+      backdrop-filter: blur(10px);
+    }
+
+    .header {
+      margin-bottom: 26px;
+    }
+
+    .eyebrow {
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 35px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .subtitle {
+      margin: 12px 0 0;
+      max-width: 600px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-3);
+      margin: 30px 0 20px;
+      padding: 16px 18px;
+      border: 1px solid rgba(115, 141, 127, 0.1);
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.66);
+    }
+
+    .feedback-bar {
+      display: none;
+      margin: 0 0 18px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      border: 1px solid rgba(115, 141, 127, 0.14);
+      background: rgba(255, 255, 255, 0.82);
+      color: var(--accent-deep);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .feedback-bar.show {
+      display: block;
+    }
+
+    .feedback-bar.warning {
+      color: #7d5c39;
+      border-color: rgba(199, 154, 96, 0.24);
+      background: rgba(250, 240, 220, 0.78);
+    }
+
+    .feedback-bar.error {
+      color: #8a4f4f;
+      border-color: rgba(192, 117, 117, 0.22);
+      background: rgba(251, 232, 232, 0.86);
+    }
+
+    .topbar-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: #445a50;
+      line-height: 1.4;
+    }
+
+    .topbar-note {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .topbar-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn.active {
+      border-color: rgba(95, 120, 104, 0.24);
+      color: var(--accent-deep);
+      background: rgba(237, 244, 239, 0.92);
+      box-shadow: inset 0 0 0 1px rgba(95, 120, 104, 0.04);
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    .list-header {
+      margin-bottom: 24px;
+    }
+
+    .list-title {
+      margin: 0 0 8px;
+      font-size: 24px;
+      color: #3f594d;
+      line-height: 1.35;
+    }
+
+    .list-note {
+      margin: 0;
+      max-width: 640px;
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.8;
+    }
+
+    .list-toolbar {
+      display: grid;
+      gap: 14px;
+      margin: 20px 0 22px;
+    }
+
+    .list-search {
+      max-width: 320px;
+    }
+
+    .list-search input {
+      padding: 13px 15px;
+      font-size: 14px;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-chip {
+      min-width: 0;
+      padding: 8px 14px;
+      border: 1px solid rgba(115, 141, 127, 0.14);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.82);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease;
+    }
+
+    .filter-chip.active {
+      border-color: rgba(95, 120, 104, 0.24);
+      background: rgba(237, 244, 239, 0.92);
+      color: var(--accent-deep);
+    }
+
+    .customer-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .customer-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 14px 16px;
+      border: 1px solid rgba(115, 141, 127, 0.12);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.78);
+    }
+
+    .customer-card-header {
+      display: block;
+      margin: 0;
+      min-width: 0;
+    }
+
+    .customer-name {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.45;
+      color: #3f594d;
+      word-break: break-word;
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .tag-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(115, 141, 127, 0.12);
+      background: rgba(248, 250, 247, 0.92);
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.2;
+    }
+
+    .customer-status {
+      display: inline-flex;
+      align-items: center;
+      margin-top: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      line-height: 1.2;
+      border: 1px solid rgba(115, 141, 127, 0.12);
+      background: rgba(255, 255, 255, 0.82);
+      color: var(--muted);
+    }
+
+    .customer-status.pending {
+      color: #7d5c39;
+      background: rgba(250, 240, 220, 0.84);
+      border-color: rgba(199, 154, 96, 0.24);
+    }
+
+    .customer-status.today {
+      color: #7d5c39;
+      background: rgba(250, 240, 220, 0.84);
+      border-color: rgba(199, 154, 96, 0.24);
+    }
+
+    .customer-status.overdue {
+      color: #8a4f4f;
+      background: rgba(251, 232, 232, 0.9);
+      border-color: rgba(192, 117, 117, 0.22);
+    }
+
+    .customer-status.soon {
+      color: #5b6f5f;
+      background: rgba(233, 241, 234, 0.96);
+      border-color: rgba(115, 141, 127, 0.18);
+    }
+
+    .customer-status.none {
+      color: #74837a;
+      background: rgba(255, 255, 255, 0.84);
+      border-color: rgba(115, 141, 127, 0.1);
+    }
+
+    .customer-meta {
+      display: none;
+    }
+
+    .customer-summary {
+      display: none;
+    }
+
+    .customer-time {
+      display: none;
+    }
+
+    .customer-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 0;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      flex-shrink: 0;
+    }
+
+    .customer-actions .btn {
+      min-width: 84px;
+      min-height: 40px;
+      padding: 10px 14px;
+      font-size: 13px;
+    }
+
+    .case-library-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .case-card {
+      display: grid;
+      gap: 12px;
+      padding: 18px;
+      border: 1px solid rgba(115, 141, 127, 0.12);
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.8);
+    }
+
+    .case-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .case-card-title {
+      margin: 0;
+      font-size: 16px;
+      color: #3f594d;
+      line-height: 1.45;
+    }
+
+    .case-card-meta {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .case-card-summary {
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+    .copy-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .case-card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .case-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(115, 141, 127, 0.12);
+      background: rgba(255, 255, 255, 0.86);
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.2;
+    }
+
+    .case-pill.public {
+      color: #5f7868;
+      background: rgba(237, 244, 239, 0.92);
+      border-color: rgba(115, 141, 127, 0.18);
+    }
+
+    .case-filters {
+      display: grid;
+      gap: 12px;
+      margin: 16px 0 18px;
+    }
+
+    .case-detail-card {
+      padding: 28px;
+      border: 1px solid rgba(115, 141, 127, 0.12);
+      border-radius: 22px;
+      background: rgba(249, 251, 248, 0.9);
+    }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin: 18px 0 26px;
+    }
+
+    .overview-stat {
+      padding: 18px;
+      border: 1px solid rgba(115, 141, 127, 0.12);
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.76);
+      cursor: pointer;
+      transition: border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .overview-stat:hover {
+      transform: translateY(-1px);
+      border-color: rgba(115, 141, 127, 0.2);
+      box-shadow: 0 12px 24px rgba(67, 89, 76, 0.07);
+    }
+
+    .overview-stat-label {
+      margin: 0 0 8px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .overview-stat-value {
+      margin: 0;
+      color: #3f594d;
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .overview-sections {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .overview-panel {
+      padding: 20px;
+      border: 1px solid rgba(115, 141, 127, 0.12);
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.78);
+    }
+
+    .overview-panel h3 {
+      margin: 0 0 12px;
+      font-size: 15px;
+      color: #5d7668;
+    }
+
+    .overview-panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .overview-panel-header h3 {
+      margin: 0;
+    }
+
+    .overview-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .overview-item {
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(248, 250, 247, 0.92);
+      border: 1px solid rgba(115, 141, 127, 0.08);
+      cursor: pointer;
+      transition: border-color 0.18s ease, transform 0.18s ease;
+    }
+
+    .overview-item:hover {
+      transform: translateY(-1px);
+      border-color: rgba(115, 141, 127, 0.16);
+    }
+
+    .overview-item-title {
+      margin: 0;
+      font-size: 14px;
+      color: #3f594d;
+    }
+
+    .overview-item-meta {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .home-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 24px;
+    }
+
+    .home-action {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 22px;
+      border: 1px solid rgba(115, 141, 127, 0.12);
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.8);
+      color: #3f594d;
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .home-action:hover {
+      transform: translateY(-1px);
+      border-color: rgba(115, 141, 127, 0.2);
+      box-shadow: 0 12px 24px rgba(67, 89, 76, 0.06);
+    }
+
+    .home-action-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: #3f594d;
+    }
+
+    .home-action-note {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.8;
+      text-align: left;
+    }
+
+    .visually-hidden-home {
+      display: none;
+    }
+
+    .list-pagination {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(115, 141, 127, 0.08);
+    }
+
+    .list-page-info {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .list-page-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .list-page-actions .btn {
+      min-width: 84px;
+      padding: 9px 14px;
+      font-size: 12px;
+    }
+
+    .empty-state {
+      padding: 30px 24px;
+      border: 1px dashed rgba(115, 141, 127, 0.22);
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.6);
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.9;
+      text-align: center;
+    }
+
+    .settings-layout {
+      display: grid;
+      gap: 18px;
+      margin-top: 18px;
+    }
+
+    .settings-tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .settings-tag-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px 8px 12px;
+      border: 1px solid rgba(115, 141, 127, 0.12);
+      border-radius: 999px;
+      background: rgba(248, 250, 247, 0.92);
+      color: #465c51;
+      font-size: 13px;
+      line-height: 1.3;
+    }
+
+    .tag-delete-btn {
+      min-width: 0;
+      padding: 2px 6px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .tag-delete-btn:hover {
+      color: #8a4f4f;
+    }
+
+    .settings-add-form {
+      display: grid;
+      gap: 14px;
+    }
+
+    .detail-card {
+      padding: 30px;
+      border: 1px solid rgba(115, 141, 127, 0.12);
+      border-radius: 24px;
+      background: rgba(249, 251, 248, 0.9);
+    }
+
+    .detail-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 18px;
+      margin-bottom: 26px;
+    }
+
+    .detail-title {
+      margin: 0 0 8px;
+      font-size: 26px;
+      color: #3f594d;
+      line-height: 1.35;
+    }
+
+    .detail-meta {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.85;
+    }
+
+    .detail-sections {
+      display: grid;
+      gap: 18px;
+    }
+
+    .detail-section {
+      padding: 20px;
+      border: 1px solid rgba(115, 141, 127, 0.12);
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.8);
+    }
+
+    .detail-section h3 {
+      margin: 0 0 16px;
+      font-size: 16px;
+      color: #5d7668;
+      line-height: 1.4;
+    }
+
+    .detail-section.compact .detail-grid {
+      gap: 12px 16px;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px 20px;
+    }
+
+    .detail-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .detail-label {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .detail-value {
+      font-size: 14px;
+      line-height: 1.8;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .quick-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .quick-action-btn {
+      justify-content: flex-start;
+      min-width: 0;
+      min-height: 48px;
+      padding: 14px 18px;
+    }
+
+    .followup-form {
+      display: grid;
+      gap: 20px;
+    }
+
+    .followup-form .fields {
+      gap: 18px 20px;
+    }
+
+    .followup-list {
+      display: grid;
+      gap: 16px;
+    }
+
+    .followup-item {
+      padding: 18px;
+      border: 1px solid rgba(115, 141, 127, 0.1);
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.76);
+    }
+
+    .followup-item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(115, 141, 127, 0.08);
+    }
+
+    .followup-item-title {
+      margin: 0;
+      font-size: 14px;
+      color: #476053;
+    }
+
+    .followup-item-time {
+      margin: 4px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .followup-empty {
+      padding: 18px;
+      border: 1px dashed rgba(115, 141, 127, 0.18);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.58);
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.8;
+      text-align: center;
+    }
+
+    .case-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(237, 244, 239, 0.96);
+      border: 1px solid rgba(115, 141, 127, 0.16);
+      color: var(--accent-deep);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .case-box {
+      margin-top: 14px;
+      padding: 14px;
+      border: 1px solid rgba(115, 141, 127, 0.1);
+      border-radius: 14px;
+      background: rgba(248, 250, 247, 0.86);
+    }
+
+    .case-box h5 {
+      margin: 0 0 10px;
+      font-size: 13px;
+      color: #587264;
+    }
+
+    .inline-message {
+      min-height: 18px;
+      margin: 2px 2px 0;
+      color: var(--accent-deep);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .progress-bar {
+      margin: 30px 0 10px;
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(115, 141, 127, 0.1);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 25%;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-deep) 100%);
+      transition: width 0.25s ease;
+    }
+
+    .progress-text {
+      margin: 0 0 26px;
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      line-height: 1.6;
+    }
+
+    form {
+      margin: 0;
+    }
+
+    .step-panel {
+      display: none;
+      padding: 30px;
+      background: rgba(249, 251, 248, 0.9);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+    }
+
+    .step-panel.active {
+      display: block;
+    }
+
+    .step-title {
+      margin: 0 0 10px;
+      font-size: 24px;
+      font-weight: 700;
+      color: #3f594d;
+      line-height: 1.35;
+    }
+
+    .step-note {
+      margin: 0 0 28px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.85;
+      max-width: 620px;
+    }
+
+    .fields {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px 24px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    label,
+    .group-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: #445a50;
+      letter-spacing: 0.01em;
+      line-height: 1.6;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid rgba(115, 141, 127, 0.24);
+      border-radius: 14px;
+      padding: 14px 15px;
+      font: inherit;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.94);
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+      line-height: 1.6;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(120, 147, 130, 0.12);
+      background: #fcfefd;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: #9aa8a0;
+    }
+
+    textarea {
+      min-height: 108px;
+      resize: vertical;
+      line-height: 1.8;
+    }
+
+    .subsection {
+      margin-top: 20px;
+      padding: 20px;
+      border: 1px solid rgba(115, 141, 127, 0.12);
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.76);
+    }
+
+    .subsection:first-of-type {
+      margin-top: 0;
+    }
+
+    .subsection-title {
+      margin: 0 0 16px;
+      font-size: 15px;
+      color: #587264;
+      line-height: 1.45;
+    }
+
+    .health-groups {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+
+    .health-card {
+      padding: 24px;
+      border: 1px solid rgba(115, 141, 127, 0.12);
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.8);
+    }
+
+    .health-card h3 {
+      margin: 0 0 18px;
+      font-size: 16px;
+      color: #5d7668;
+      letter-spacing: 0.01em;
+      line-height: 1.45;
+    }
+
+    .health-card .fields {
+      gap: 18px 20px;
+    }
+
+    .choice-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .choice-group.compact {
+      gap: 8px;
+    }
+
+    .choice-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 13px;
+      border: 1px solid rgba(115, 141, 127, 0.16);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.96);
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.25;
+    }
+
+    .choice-chip input {
+      width: auto;
+      margin: 0;
+      padding: 0;
+      accent-color: var(--accent-deep);
+    }
+
+    .gender-only {
+      display: none;
+    }
+
+    .gender-only.active {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-top: 30px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(115, 141, 127, 0.1);
+    }
+
+    .save-message {
+      min-height: 20px;
+      margin: 12px 2px 0;
+      color: var(--accent-deep);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .actions-right {
+      display: flex;
+      gap: 12px;
+    }
+
+    .btn {
+      min-width: 124px;
+      min-height: 46px;
+      border-radius: 999px;
+      padding: 12px 22px;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.2;
+      cursor: pointer;
+      transition: transform 0.18s ease, filter 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.02);
+    }
+
+    .btn-primary {
+      border: none;
+      color: #ffffff;
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-deep) 100%);
+      box-shadow: 0 10px 20px rgba(95, 120, 104, 0.16);
+    }
+
+    .btn-secondary {
+      border: 1px solid rgba(115, 141, 127, 0.18);
+      color: var(--accent-deep);
+      background: rgba(237, 244, 239, 0.7);
+    }
+
+    .btn-ghost {
+      border: 1px solid rgba(115, 141, 127, 0.14);
+      color: #5f7268;
+      background: rgba(255, 255, 255, 0.82);
+    }
+
+    @media (max-width: 720px) {
+      .container {
+        padding: 22px 16px 36px;
+      }
+
+      .card {
+        padding: 24px 18px;
+        border-radius: 20px;
+      }
+
+      h1 {
+        font-size: 28px;
+      }
+
+      .step-panel,
+      .subsection {
+        padding: 20px;
+      }
+
+      .fields,
+      .health-groups,
+      .detail-grid,
+      .overview-grid,
+      .overview-sections,
+      .home-actions,
+      .quick-actions {
+        grid-template-columns: 1fr;
+      }
+
+      .topbar,
+      .customer-card-header,
+      .case-card-head,
+      .detail-header,
+      .actions,
+      .actions-right {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .btn {
+        width: 100%;
+      }
+
+      .customer-card {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .customer-actions {
+        justify-content: stretch;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <div class="header">
+        <p class="eyebrow">Customer Health Profile</p>
+        <h1>客户健康档案</h1>
+        <p class="subtitle">这是一份支持多客户管理的健康档案表单。你可以新建客户、查看客户列表、查看详情，并继续保留现在的分步骤填写体验。</p>
+      </div>
+
+      <div class="topbar">
+        <div>
+          <p class="topbar-title" id="topbar-title">客户列表</p>
+          <p class="topbar-note" id="topbar-note">常用入口都在这里，点一下就可以开始使用。</p>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-ghost nav-btn" id="home-btn" type="button">首页</button>
+          <button class="btn btn-ghost nav-btn" id="week-focus-btn" type="button">本周重点</button>
+          <button class="btn btn-ghost nav-btn" id="list-btn" type="button">客户列表</button>
+          <button class="btn btn-ghost nav-btn" id="pending-btn" type="button">待跟进客户</button>
+          <button class="btn btn-ghost nav-btn" id="case-library-btn" type="button">案例库</button>
+          <button class="btn btn-ghost nav-btn" id="public-cases-btn" type="button">可公开案例</button>
+          <button class="btn btn-ghost nav-btn" id="archived-btn" type="button">归档客户</button>
+          <button class="btn btn-ghost nav-btn" id="settings-btn" type="button">设置</button>
+          <button class="btn btn-ghost nav-btn" id="tag-settings-btn" type="button">标签设置</button>
+          <button class="btn btn-ghost" id="sync-refresh-btn" type="button">刷新数据</button>
+          <button class="btn btn-ghost" id="export-btn" type="button">导出数据</button>
+          <button class="btn btn-ghost" id="import-btn" type="button">导入数据</button>
+          <button class="btn btn-primary" id="new-btn" type="button">新建客户</button>
+        </div>
+      </div>
+      <div class="feedback-bar" id="feedback-bar"></div>
+      <input id="import-file-input" type="file" accept=".json,application/json" hidden>
+
+      <section class="view active" id="overview-view">
+        <div class="list-header">
+          <h2 class="list-title">首页</h2>
+          <p class="list-note">这里保留最主要的功能入口，让页面更简洁、更容易一眼看懂。</p>
+        </div>
+        <div class="home-actions" id="home-actions">
+          <button class="home-action" type="button" data-home-action="customers-all">
+            <p class="home-action-title">客户列表</p>
+            <p class="home-action-note">查看全部客户，支持搜索、筛选和进入详情。</p>
+          </button>
+          <button class="home-action" type="button" data-home-action="new-customer">
+            <p class="home-action-title">新增客户</p>
+            <p class="home-action-note">直接进入分步骤建档表单，开始新增客户档案。</p>
+          </button>
+          <button class="home-action" type="button" data-home-action="customers-pending">
+            <p class="home-action-title">待跟进客户</p>
+            <p class="home-action-note">快速查看今天需要跟进或已经到期的客户。</p>
+          </button>
+          <button class="home-action" type="button" data-home-action="cases-all">
+            <p class="home-action-title">案例库</p>
+            <p class="home-action-note">集中查看已经标记为案例的随访记录和案例详情。</p>
+          </button>
+        </div>
+        <div class="overview-sections visually-hidden-home">
+          <section class="overview-panel">
+            <h3>最近新增客户</h3>
+            <div class="overview-list" id="recent-customers"></div>
+          </section>
+          <section class="overview-panel">
+            <h3>最近新增案例</h3>
+            <div class="overview-list" id="recent-cases"></div>
+          </section>
+        </div>
+        <div class="overview-grid visually-hidden-home" id="overview-stats"></div>
+      </section>
+
+      <section class="view" id="week-focus-view">
+        <div class="list-header">
+          <h2 class="list-title">本周重点</h2>
+          <p class="list-note">把本周最需要处理的客户和案例集中在一个轻量工作台里，方便每天快速查看。</p>
+        </div>
+        <div class="overview-sections" id="week-focus-sections"></div>
+      </section>
+
+      <section class="view" id="list-view">
+        <div class="list-header">
+          <h2 class="list-title">所有客户</h2>
+          <p class="list-note">这里主要展示正在跟进的客户，方便你日常查看、编辑和继续跟进。</p>
+        </div>
+        <div class="list-toolbar">
+          <div class="list-search">
+            <input id="customer-search" type="text" placeholder="输入客户姓名搜索">
+          </div>
+          <div class="list-search">
+            <select id="customer-tag-filter">
+              <option value="all">全部客户标签</option>
+            </select>
+          </div>
+          <div class="list-search">
+            <select id="customer-service-filter">
+              <option value="all">全部服务状态</option>
+            </select>
+          </div>
+          <div class="filter-group" id="follow-filter-group">
+            <button class="filter-chip active" type="button" data-follow-filter="all">全部客户</button>
+            <button class="filter-chip" type="button" data-follow-filter="week">本周待跟进</button>
+            <button class="filter-chip" type="button" data-follow-filter="due">全部待跟进</button>
+            <button class="filter-chip" type="button" data-follow-filter="today">今日待跟进</button>
+            <button class="filter-chip" type="button" data-follow-filter="overdue">已逾期待跟进</button>
+            <button class="filter-chip" type="button" data-follow-filter="soon">未来3天待跟进</button>
+            <button class="filter-chip" type="button" data-follow-filter="none">暂无安排</button>
+          </div>
+        </div>
+        <div class="customer-list" id="customer-list"></div>
+      </section>
+
+      <section class="view" id="detail-view">
+        <div class="detail-card" id="detail-card"></div>
+      </section>
+
+      <section class="view" id="archived-view">
+        <div class="list-header">
+          <h2 class="list-title">归档客户</h2>
+          <p class="list-note">这里放已经归档的客户，和日常跟进中的客户分开看，查找会更清楚。</p>
+        </div>
+        <div class="customer-list" id="archived-customer-list"></div>
+      </section>
+
+      <section class="view" id="case-library-view">
+        <div class="list-header">
+          <h2 class="list-title">案例库</h2>
+          <p class="list-note">这里集中放已经标记好的案例，方便你筛选、查看和后续整理内容。</p>
+        </div>
+        <div class="case-filters">
+          <div class="filter-group" id="case-visibility-filter-group">
+            <button class="filter-chip active" type="button" data-case-visibility="all">全部案例</button>
+            <button class="filter-chip" type="button" data-case-visibility="可公开">可公开</button>
+            <button class="filter-chip" type="button" data-case-visibility="仅内部使用">仅内部使用</button>
+          </div>
+          <div class="list-search">
+            <select id="case-tag-filter">
+              <option value="all">全部改善标签</option>
+              <option value="睡眠改善">睡眠改善</option>
+              <option value="排便改善">排便改善</option>
+              <option value="夜尿改善">夜尿改善</option>
+              <option value="情绪改善">情绪改善</option>
+              <option value="体力改善">体力改善</option>
+              <option value="体重/代谢改善">体重/代谢改善</option>
+              <option value="更年期相关改善">更年期相关改善</option>
+              <option value="其他">其他</option>
+            </select>
+          </div>
+        </div>
+        <div class="case-library-list" id="case-library-list"></div>
+      </section>
+
+      <section class="view" id="case-detail-view">
+        <div class="case-detail-card" id="case-detail-card"></div>
+      </section>
+
+      <section class="view" id="public-cases-view">
+        <div class="list-header">
+          <h2 class="list-title">可公开案例清单</h2>
+          <p class="list-note">这里只放适合公开使用的案例，方便后续整理素材和统一复制。</p>
+        </div>
+        <div class="case-filters">
+          <div class="customer-actions">
+            <button class="btn btn-secondary" id="copy-public-cases-btn" type="button">复制全部可公开案例</button>
+          </div>
+          <div class="list-search">
+            <select id="public-case-tag-filter">
+              <option value="all">全部改善标签</option>
+              <option value="睡眠改善">睡眠改善</option>
+              <option value="排便改善">排便改善</option>
+              <option value="夜尿改善">夜尿改善</option>
+              <option value="情绪改善">情绪改善</option>
+              <option value="体力改善">体力改善</option>
+              <option value="体重/代谢改善">体重/代谢改善</option>
+              <option value="更年期相关改善">更年期相关改善</option>
+              <option value="其他">其他</option>
+            </select>
+          </div>
+        </div>
+        <div class="case-library-list" id="public-cases-list"></div>
+      </section>
+
+      <section class="view" id="settings-view">
+        <div class="list-header">
+          <h2 class="list-title">设置</h2>
+          <p class="list-note">这里放一些常用设置和数据操作，保持简单清楚，方便随时调整。</p>
+        </div>
+        <div class="home-actions" id="settings-actions">
+          <button class="home-action" type="button" data-settings-action="tag-settings">
+            <p class="home-action-title">标签设置</p>
+            <p class="home-action-note">管理客户标签分类、新增标签、删除标签，并同步影响详情页和列表筛选。</p>
+          </button>
+          <button class="home-action" type="button" data-settings-action="export-data">
+            <p class="home-action-title">导出数据</p>
+            <p class="home-action-note">导出当前全部本地数据，方便做完整备份。</p>
+          </button>
+          <button class="home-action" type="button" data-settings-action="import-data">
+            <p class="home-action-title">导入数据</p>
+            <p class="home-action-note">把之前备份的 JSON 数据重新恢复到当前工具中。</p>
+          </button>
+        </div>
+      </section>
+
+      <section class="view" id="tag-settings-view">
+        <div class="list-header">
+          <h2 class="list-title">标签设置</h2>
+          <p class="list-note">这里可以统一管理客户标签。改完以后，客户详情页和客户列表筛选都会一起更新。</p>
+        </div>
+        <div class="settings-layout" id="tag-settings-content"></div>
+      </section>
+
+      <section class="view" id="form-view">
+        <div class="progress-bar">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+        <p class="progress-text" id="progress-text">第1步 / 共8步</p>
+
+        <form id="health-form">
+        <section class="step-panel active" data-step="1">
+          <h2 class="step-title">第1步：基本信息</h2>
+          <p class="step-note">先留一下基础信息，后面跟进时会更方便，按平时习惯填写就好。</p>
+          <div class="fields">
+            <div class="field">
+              <label for="name">姓名</label>
+              <input id="name" name="name" type="text" placeholder="怎么称呼您">
+            </div>
+            <div class="field">
+              <label for="gender">性别</label>
+              <select id="gender" name="gender">
+                <option value="">请选择性别</option>
+                <option value="female">女</option>
+                <option value="male">男</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="age">年龄</label>
+              <input id="age" name="age" type="number" min="0" placeholder="例如：35">
+            </div>
+            <div class="field">
+              <label for="body-size">身高体重</label>
+              <input id="body-size" name="body_size" type="text" placeholder="例如：165cm，58kg">
+            </div>
+            <div class="field full">
+              <label for="contact">联系方式</label>
+              <input id="contact" name="contact" type="text" placeholder="手机号、微信都可以">
+            </div>
+          </div>
+        </section>
+
+        <section class="step-panel" data-step="2">
+          <h2 class="step-title">第2步：主要困扰</h2>
+          <p class="step-note">这一页只想了解您现在最困扰的地方，按真实感受填写就可以，不用想得太复杂。</p>
+          <div class="fields">
+            <div class="field full">
+              <label for="main-issue">最近最困扰您的 1-3 个问题</label>
+              <textarea id="main-issue" name="main_issue" placeholder="例如：睡不好、容易累、体重总是降不下来"></textarea>
+            </div>
+            <div class="field">
+              <label for="duration">持续时间</label>
+              <select id="duration" name="duration">
+                <option value="">请选择</option>
+                <option value="近1个月">近1个月</option>
+                <option value="1-3个月">1-3个月</option>
+                <option value="3-6个月">3-6个月</option>
+                <option value="半年以上">半年以上</option>
+                <option value="1年以上">1年以上</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="priority-goal">您现在最想先改善哪一项</label>
+              <select id="priority-goal" name="priority_goal">
+                <option value="">请选择</option>
+                <option value="睡眠">睡眠</option>
+                <option value="消化排便">消化排便</option>
+                <option value="精力">精力</option>
+                <option value="情绪压力">情绪压力</option>
+                <option value="体重">体重</option>
+                <option value="代谢状态">代谢状态</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <section class="step-panel" data-step="3">
+          <h2 class="step-title">第3步：饮食情况</h2>
+          <p class="step-note">这一页主要了解平时的吃喝习惯，按最近一段时间的状态选择就可以。</p>
+          <div class="health-groups">
+            <div class="health-card">
+              <h3>饮食情况</h3>
+              <div class="fields">
+                <div class="field">
+                  <label for="appetite">最近胃口怎么样</label>
+                  <select id="appetite" name="appetite">
+                    <option value="">请选择</option>
+                    <option value="正常">正常</option>
+                    <option value="偏差">偏差</option>
+                    <option value="食欲差">食欲差</option>
+                    <option value="食欲旺盛">食欲旺盛</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="eat-regular">吃饭规律吗</label>
+                  <select id="eat-regular" name="eat_regular">
+                    <option value="">请选择</option>
+                    <option value="规律">规律</option>
+                    <option value="基本规律">基本规律</option>
+                    <option value="不太规律">不太规律</option>
+                    <option value="经常不规律">经常不规律</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <span class="group-label">平时更偏爱哪种口味</span>
+                  <div class="choice-group">
+                    <label class="choice-chip"><input type="checkbox" name="taste_preference" value="甜食">甜食</label>
+                    <label class="choice-chip"><input type="checkbox" name="taste_preference" value="辛辣">辛辣</label>
+                    <label class="choice-chip"><input type="checkbox" name="taste_preference" value="油腻">油腻</label>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="drink-amount">平时一天大概喝多少水</label>
+                  <select id="drink-amount" name="drink_amount">
+                    <option value="">请选择</option>
+                    <option value="少于1000ml">少于1000ml</option>
+                    <option value="1000-1500ml">1000-1500ml</option>
+                    <option value="1500-2000ml">1500-2000ml</option>
+                    <option value="2000ml以上">2000ml以上</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <span class="group-label">平时常喝什么</span>
+                  <div class="choice-group">
+                    <label class="choice-chip"><input type="checkbox" name="daily_drink" value="咖啡">咖啡</label>
+                    <label class="choice-chip"><input type="checkbox" name="daily_drink" value="茶">茶</label>
+                    <label class="choice-chip"><input type="checkbox" name="daily_drink" value="酒">酒</label>
+                  </div>
+                </div>
+                <div class="field">
+                  <span class="group-label">平时爱喝冷的东西吗</span>
+                  <div class="choice-group compact">
+                    <label class="choice-chip"><input type="radio" name="cold_drink" value="喜欢">喜欢</label>
+                    <label class="choice-chip"><input type="radio" name="cold_drink" value="偶尔">偶尔</label>
+                    <label class="choice-chip"><input type="radio" name="cold_drink" value="不喜欢">不喜欢</label>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="step-panel" data-step="4">
+          <h2 class="step-title">第4步：排泄情况</h2>
+          <p class="step-note">这一页主要了解排便和排尿情况，按最近一段时间的状态来选就可以。</p>
+          <div class="health-groups">
+            <div class="health-card">
+              <h3>排泄情况</h3>
+              <div class="subsection">
+                <h4 class="subsection-title">大便</h4>
+                <div class="fields">
+                  <div class="field">
+                    <label for="bowel-regular">排便规律吗</label>
+                    <select id="bowel-regular" name="bowel_regular">
+                      <option value="">请选择</option>
+                      <option value="规律">规律</option>
+                      <option value="基本规律">基本规律</option>
+                      <option value="不规律">不规律</option>
+                    </select>
+                  </div>
+                  <div class="field full">
+                    <span class="group-label">如果有不舒服，更像哪些情况</span>
+                    <div class="choice-group">
+                      <label class="choice-chip"><input type="checkbox" name="bowel_issue" value="便秘">便秘</label>
+                      <label class="choice-chip"><input type="checkbox" name="bowel_issue" value="干结">干结</label>
+                      <label class="choice-chip"><input type="checkbox" name="bowel_issue" value="不成形">不成形</label>
+                      <label class="choice-chip"><input type="checkbox" name="bowel_issue" value="排不净">排不净</label>
+                      <label class="choice-chip"><input type="checkbox" name="bowel_issue" value="腹胀">腹胀</label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="subsection">
+                <h4 class="subsection-title">小便</h4>
+                <div class="fields">
+                  <div class="field full">
+                    <span class="group-label">小便这边有没有这些情况</span>
+                    <div class="choice-group">
+                      <label class="choice-chip"><input type="checkbox" name="urine_issue" value="尿频">尿频</label>
+                      <label class="choice-chip"><input type="checkbox" name="urine_issue" value="尿急">尿急</label>
+                      <label class="choice-chip"><input type="checkbox" name="urine_issue" value="排尿不适">排尿不适</label>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label for="night-urination-count">晚上一般起夜几次</label>
+                    <select id="night-urination-count" name="night_urination_count">
+                      <option value="">请选择</option>
+                      <option value="无">无</option>
+                      <option value="1次">1次</option>
+                      <option value="2次">2次</option>
+                      <option value="3次及以上">3次及以上</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <span class="group-label">晚上会不会因为上厕所醒来</span>
+                    <div class="choice-group compact">
+                      <label class="choice-chip"><input type="radio" name="wake_for_urine" value="是">是</label>
+                      <label class="choice-chip"><input type="radio" name="wake_for_urine" value="否">否</label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="step-panel" data-step="5">
+          <h2 class="step-title">第5步：睡眠情况</h2>
+          <p class="step-note">这一页只看睡眠，按最近的真实情况选择就好，不需要想得太细。</p>
+          <div class="health-groups">
+            <div class="health-card">
+              <h3>睡眠情况</h3>
+              <div class="fields">
+                <div class="field">
+                  <label for="sleep-start">最近入睡顺不顺</label>
+                  <select id="sleep-start" name="sleep_start">
+                    <option value="">请选择</option>
+                    <option value="容易入睡">容易入睡</option>
+                    <option value="入睡偏慢">入睡偏慢</option>
+                    <option value="入睡困难">入睡困难</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <span class="group-label">睡觉时常见的情况</span>
+                  <div class="choice-group">
+                    <label class="choice-chip"><input type="checkbox" name="sleep_issue" value="易醒">易醒</label>
+                    <label class="choice-chip"><input type="checkbox" name="sleep_issue" value="多梦">多梦</label>
+                    <label class="choice-chip"><input type="checkbox" name="sleep_issue" value="早醒">早醒</label>
+                  </div>
+                </div>
+                <div class="field full">
+                  <label for="after-sleep">睡醒后感觉怎么样</label>
+                  <select id="after-sleep" name="after_sleep">
+                    <option value="">请选择</option>
+                    <option value="精神好">精神好</option>
+                    <option value="一般">一般</option>
+                    <option value="疲惫">疲惫</option>
+                    <option value="起床困难">起床困难</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="step-panel" data-step="6">
+          <h2 class="step-title">第6步：情绪情况</h2>
+          <p class="step-note">这一页主要想了解最近的情绪和压力，按自己的感觉选择就可以。</p>
+          <div class="health-groups">
+            <div class="health-card">
+              <h3>情绪情况</h3>
+              <div class="fields">
+                <div class="field">
+                  <label for="emotion-state">最近整体情绪怎么样</label>
+                  <select id="emotion-state" name="emotion_state">
+                    <option value="">请选择</option>
+                    <option value="稳定">稳定</option>
+                    <option value="波动">波动</option>
+                    <option value="较差">较差</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <span class="group-label">如果有不舒服，更像哪些感受</span>
+                  <div class="choice-group">
+                    <label class="choice-chip"><input type="checkbox" name="emotion_issue" value="焦虑">焦虑</label>
+                    <label class="choice-chip"><input type="checkbox" name="emotion_issue" value="烦躁">烦躁</label>
+                    <label class="choice-chip"><input type="checkbox" name="emotion_issue" value="低落">低落</label>
+                  </div>
+                </div>
+                <div class="field full">
+                  <label for="emotion-pressure">最近压力大吗</label>
+                  <select id="emotion-pressure" name="emotion_pressure">
+                    <option value="">请选择</option>
+                    <option value="轻">轻</option>
+                    <option value="中">中</option>
+                    <option value="较大">较大</option>
+                    <option value="长期较大">长期较大</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="step-panel" data-step="7">
+          <h2 class="step-title">第7步：身体温度</h2>
+          <p class="step-note">这一页想了解身体偏冷偏热和出汗情况，按平时状态选择就好。</p>
+          <div class="health-groups">
+            <div class="health-card">
+              <h3>身体温度</h3>
+              <div class="fields">
+                <div class="field">
+                  <label for="temp-feel">平时更偏怕冷还是怕热</label>
+                  <select id="temp-feel" name="temp_feel">
+                    <option value="">请选择</option>
+                    <option value="无明显">无明显</option>
+                    <option value="怕冷">怕冷</option>
+                    <option value="怕热">怕热</option>
+                    <option value="冷热都敏感">冷热都敏感</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <span class="group-label">手脚容易发凉吗</span>
+                  <div class="choice-group compact">
+                    <label class="choice-chip"><input type="radio" name="cold_hands_feet" value="是">是</label>
+                    <label class="choice-chip"><input type="radio" name="cold_hands_feet" value="偶尔">偶尔</label>
+                    <label class="choice-chip"><input type="radio" name="cold_hands_feet" value="否">否</label>
+                  </div>
+                </div>
+                <div class="field">
+                  <span class="group-label">平时容易有这些情况吗</span>
+                  <div class="choice-group">
+                    <label class="choice-chip"><input type="checkbox" name="temp_issue" value="容易出汗">容易出汗</label>
+                    <label class="choice-chip"><input type="checkbox" name="temp_issue" value="潮热">潮热</label>
+                    <label class="choice-chip"><input type="checkbox" name="temp_issue" value="夜间出汗">夜间出汗</label>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="step-panel" data-step="8">
+          <h2 class="step-title">第8步：病史与目标</h2>
+          <p class="step-note">最后再补充一下病史、用药和配合情况，方便后续给出更合适的建议。</p>
+          <div class="fields">
+            <div class="field">
+              <label for="history">慢病史</label>
+              <textarea id="history" name="history" placeholder="例如：血压、血糖、甲状腺、肠胃等长期情况"></textarea>
+            </div>
+            <div class="field">
+              <label for="medicine">用药情况</label>
+              <textarea id="medicine" name="medicine" placeholder="例如：长期在吃的药，或最近正在用的药"></textarea>
+            </div>
+            <div class="field full">
+              <label for="supplement">当前营养补充情况</label>
+              <textarea id="supplement" name="supplement" placeholder="例如：蛋白粉、维生素、益生菌、鱼油等"></textarea>
+            </div>
+            <div class="field gender-only" id="female-fields">
+              <label for="female-menstruation">月经情况</label>
+              <select id="female-menstruation" name="female_menstruation">
+                <option value="">请选择</option>
+                <option value="规律">规律</option>
+                <option value="量少">量少</option>
+                <option value="量多">量多</option>
+                <option value="推迟">推迟</option>
+                <option value="提前">提前</option>
+                <option value="已停经">已停经</option>
+              </select>
+            </div>
+            <div class="field gender-only" id="female-menopause-field">
+              <label for="female-menopause">更年期情况</label>
+              <select id="female-menopause" name="female_menopause">
+                <option value="">请选择</option>
+                <option value="无">无</option>
+                <option value="有轻微表现">有轻微表现</option>
+                <option value="较明显">较明显</option>
+                <option value="已进入更年期">已进入更年期</option>
+              </select>
+            </div>
+            <div class="field gender-only" id="male-waist-field">
+              <label for="male-waist">腹围</label>
+              <select id="male-waist" name="male_waist">
+                <option value="">请选择</option>
+                <option value="正常">正常</option>
+                <option value="偏大">偏大</option>
+                <option value="明显偏大">明显偏大</option>
+              </select>
+            </div>
+            <div class="field gender-only" id="male-fatigue-field">
+              <label for="male-fatigue">疲劳情况</label>
+              <select id="male-fatigue" name="male_fatigue">
+                <option value="">请选择</option>
+                <option value="不明显">不明显</option>
+                <option value="偶尔疲劳">偶尔疲劳</option>
+                <option value="经常疲劳">经常疲劳</option>
+                <option value="明显乏力">明显乏力</option>
+              </select>
+            </div>
+            <div class="field">
+              <span class="group-label">您愿意配合调整的程度</span>
+              <div class="choice-group">
+                <label class="choice-chip"><input type="radio" name="cooperate" value="高">高</label>
+                <label class="choice-chip"><input type="radio" name="cooperate" value="中">中</label>
+                <label class="choice-chip"><input type="radio" name="cooperate" value="低">低</label>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="actions">
+          <button class="btn btn-ghost" id="prev-btn" type="button">上一步</button>
+          <div class="actions-right">
+            <button class="btn btn-secondary" id="cancel-btn" type="button">取消</button>
+            <button class="btn btn-primary" id="next-btn" type="button">下一步</button>
+          </div>
+        </div>
+        <p class="save-message" id="save-message" aria-live="polite"></p>
+        </form>
+      </section>
+    </div>
+  </div>
+
+  <script src="cloud-config.js"></script>
+  <script>
+    const STORAGE_KEY = "customer_health_profile_form_v1";
+    const CUSTOMERS_STORAGE_KEY = "customer_health_profiles_v1";
+    const FORM_STATE_STORAGE_KEY = "customer_health_profile_state_v1";
+    const SETTINGS_STORAGE_KEY = "customer_health_profile_settings_v1";
+    const CLOUD_PENDING_SNAPSHOT_KEY = "customer_health_profile_cloud_pending_v1";
+    const CLOUD_SYNC_STATUS_KEY = "customer_health_profile_cloud_sync_status_v1";
+    const CLOUD_SETTINGS_KEY = "app-settings";
+    const DEFAULT_CLOUD_SYNC_CONFIG = {
+      provider: "supabase",
+      enabled: false,
+      url: "",
+      anonKey: ""
+    };
+    const DEFAULT_TAG_SETTINGS = {
+      health: ["睡眠", "排便", "夜尿", "情绪压力", "更年期", "体重代谢", "身体温度"],
+      management: ["高意向", "需重点跟进", "已改善明显", "可沉淀案例", "长期跟进"]
+    };
+    const CUSTOMER_SERVICE_STATUSES = ["初步了解", "调理中", "改善中", "长期保养", "暂停跟进", "已归档"];
+    const panels = Array.from(document.querySelectorAll(".step-panel"));
+    const views = {
+      overview: document.getElementById("overview-view"),
+      weekFocus: document.getElementById("week-focus-view"),
+      list: document.getElementById("list-view"),
+      detail: document.getElementById("detail-view"),
+      archived: document.getElementById("archived-view"),
+      caseLibrary: document.getElementById("case-library-view"),
+      caseDetail: document.getElementById("case-detail-view"),
+      publicCases: document.getElementById("public-cases-view"),
+      settings: document.getElementById("settings-view"),
+      tagSettings: document.getElementById("tag-settings-view"),
+      form: document.getElementById("form-view")
+    };
+    const form = document.getElementById("health-form");
+    const topbarTitle = document.getElementById("topbar-title");
+    const topbarNote = document.getElementById("topbar-note");
+    const feedbackBar = document.getElementById("feedback-bar");
+    const homeBtn = document.getElementById("home-btn");
+    const weekFocusBtn = document.getElementById("week-focus-btn");
+    const listBtn = document.getElementById("list-btn");
+    const pendingBtn = document.getElementById("pending-btn");
+    const caseLibraryBtn = document.getElementById("case-library-btn");
+    const publicCasesBtn = document.getElementById("public-cases-btn");
+    const archivedBtn = document.getElementById("archived-btn");
+    const settingsBtn = document.getElementById("settings-btn");
+    const tagSettingsBtn = document.getElementById("tag-settings-btn");
+    const syncRefreshBtn = document.getElementById("sync-refresh-btn");
+    const exportBtn = document.getElementById("export-btn");
+    const importBtn = document.getElementById("import-btn");
+    const importFileInput = document.getElementById("import-file-input");
+    const newBtn = document.getElementById("new-btn");
+    const homeActions = document.getElementById("home-actions");
+    const settingsActions = document.getElementById("settings-actions");
+    const weekFocusSections = document.getElementById("week-focus-sections");
+    const overviewStats = document.getElementById("overview-stats");
+    const recentCustomers = document.getElementById("recent-customers");
+    const recentCases = document.getElementById("recent-cases");
+    const customerList = document.getElementById("customer-list");
+    const customerSearch = document.getElementById("customer-search");
+    const customerTagFilter = document.getElementById("customer-tag-filter");
+    const customerServiceFilter = document.getElementById("customer-service-filter");
+    const followFilterGroup = document.getElementById("follow-filter-group");
+    const detailCard = document.getElementById("detail-card");
+    const archivedCustomerList = document.getElementById("archived-customer-list");
+    const caseLibraryList = document.getElementById("case-library-list");
+    const caseDetailCard = document.getElementById("case-detail-card");
+    const publicCasesList = document.getElementById("public-cases-list");
+    const tagSettingsContent = document.getElementById("tag-settings-content");
+    const caseVisibilityFilterGroup = document.getElementById("case-visibility-filter-group");
+    const caseTagFilter = document.getElementById("case-tag-filter");
+    const publicCaseTagFilter = document.getElementById("public-case-tag-filter");
+    const copyPublicCasesBtn = document.getElementById("copy-public-cases-btn");
+    const progressFill = document.getElementById("progress-fill");
+    const progressText = document.getElementById("progress-text");
+    const prevBtn = document.getElementById("prev-btn");
+    const cancelBtn = document.getElementById("cancel-btn");
+    const nextBtn = document.getElementById("next-btn");
+    const saveMessage = document.getElementById("save-message");
+    const genderSelect = document.getElementById("gender");
+    const femaleFields = [
+      document.getElementById("female-fields"),
+      document.getElementById("female-menopause-field")
+    ];
+    const maleFields = [
+      document.getElementById("male-waist-field"),
+      document.getElementById("male-fatigue-field")
+    ];
+    const mainNavButtons = {
+      overview: homeBtn,
+      weekFocus: weekFocusBtn,
+      list: listBtn,
+      pending: pendingBtn,
+      archived: archivedBtn,
+      caseLibrary: caseLibraryBtn,
+      publicCases: publicCasesBtn,
+      settings: settingsBtn,
+      tagSettings: tagSettingsBtn
+    };
+
+    let currentStep = 1;
+    const totalPanels = panels.length;
+    const CUSTOMER_PAGE_SIZE = 10;
+    let currentCustomerId = null;
+    let currentView = "list";
+    let currentListPage = 1;
+    let currentSearchKeyword = "";
+    let currentCustomerTagFilter = "all";
+    let currentCustomerServiceFilter = "all";
+    let currentFollowFilter = "all";
+    let currentCaseVisibilityFilter = "all";
+    let currentCaseTagFilter = "all";
+    let currentPublicCaseTagFilter = "all";
+    let currentCustomerBackView = "list";
+    let currentDetailCustomerId = null;
+    let currentCaseDetailCustomerId = null;
+    let currentCaseDetailId = null;
+    let feedbackTimer = null;
+    let cloudSyncTimer = null;
+    let cloudSyncInProgress = false;
+    let cloudSyncRequestedAgain = false;
+
+    function getCustomers() {
+      const raw = localStorage.getItem(CUSTOMERS_STORAGE_KEY);
+
+      if (!raw) {
+        return [];
+      }
+
+      try {
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (error) {
+        return [];
+      }
+    }
+
+    function saveCustomers(customers, options = {}) {
+      localStorage.setItem(CUSTOMERS_STORAGE_KEY, JSON.stringify(customers));
+
+      if (!options.skipSync) {
+        queueCloudSync(options.cloud || {});
+      }
+    }
+
+    function buildDefaultSettings() {
+      return {
+        customerTags: {
+          health: DEFAULT_TAG_SETTINGS.health.slice(),
+          management: DEFAULT_TAG_SETTINGS.management.slice()
+        }
+      };
+    }
+
+    function normalizeTagList(tags) {
+      if (!Array.isArray(tags)) {
+        return [];
+      }
+
+      return Array.from(new Set(tags.map((tag) => String(tag || "").trim()).filter(Boolean)));
+    }
+
+    function getSettings() {
+      const fallback = buildDefaultSettings();
+      const raw = localStorage.getItem(SETTINGS_STORAGE_KEY);
+
+      if (!raw) {
+        return fallback;
+      }
+
+      try {
+        const parsed = JSON.parse(raw) || {};
+        const customerTags = parsed.customerTags || {};
+
+        return {
+          customerTags: {
+            health: normalizeTagList(customerTags.health && customerTags.health.length ? customerTags.health : fallback.customerTags.health),
+            management: normalizeTagList(customerTags.management && customerTags.management.length ? customerTags.management : fallback.customerTags.management)
+          }
+        };
+      } catch (error) {
+        return fallback;
+      }
+    }
+
+    function saveSettings(settings, options = {}) {
+      localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(normalizeSettingsPayload(settings)));
+
+      if (!options.skipSync) {
+        queueCloudSync(options.cloud || {});
+      }
+    }
+
+    function ensureSettings() {
+      if (!localStorage.getItem(SETTINGS_STORAGE_KEY)) {
+        saveSettings(buildDefaultSettings(), { skipSync: true });
+      }
+    }
+
+    function normalizeSettingsPayload(rawSettings) {
+      const fallback = buildDefaultSettings();
+      const settings = rawSettings && typeof rawSettings === "object" ? rawSettings : {};
+      const customerTags = settings.customerTags || {};
+
+      return {
+        customerTags: {
+          health: normalizeTagList(customerTags.health && customerTags.health.length ? customerTags.health : fallback.customerTags.health),
+          management: normalizeTagList(customerTags.management && customerTags.management.length ? customerTags.management : fallback.customerTags.management)
+        }
+      };
+    }
+
+    function getCloudConfig() {
+      const config = window.CLOUD_SYNC_CONFIG && typeof window.CLOUD_SYNC_CONFIG === "object"
+        ? window.CLOUD_SYNC_CONFIG
+        : DEFAULT_CLOUD_SYNC_CONFIG;
+
+      return {
+        provider: config.provider === "firebase" ? "firebase" : "supabase",
+        enabled: Boolean(config.enabled),
+        url: String(config.url || "").trim(),
+        anonKey: String(config.anonKey || "").trim()
+      };
+    }
+
+    function isCloudConfigured() {
+      const config = getCloudConfig();
+      return Boolean(config.enabled && config.url && config.anonKey);
+    }
+
+    function isCloudLibraryReady() {
+      return typeof window.fetch === "function";
+    }
+
+    function getCloudReadyState() {
+      const config = getCloudConfig();
+
+      if (!config.enabled) {
+        return {
+          configured: false,
+          ready: false,
+          reason: "disabled",
+          message: "云端同步当前未开启，仍然使用本地数据。"
+        };
+      }
+
+      if (config.provider !== "supabase") {
+        return {
+          configured: false,
+          ready: false,
+          reason: "provider",
+          message: "当前只接入了 Supabase 云同步。"
+        };
+      }
+
+      if (!config.url || !config.anonKey) {
+        return {
+          configured: false,
+          ready: false,
+          reason: "config",
+          message: "请先在 cloud-config.js 里填写 Supabase 地址和 anon key。"
+        };
+      }
+
+      if (!isCloudLibraryReady()) {
+        return {
+          configured: true,
+          ready: false,
+          reason: "library",
+          message: "当前浏览器不支持云端同步需要的网络能力。"
+        };
+      }
+
+      return {
+        configured: true,
+        ready: true,
+        reason: "ready",
+        message: "云端同步已可用。"
+      };
+    }
+
+    function updateCloudSyncButtonState() {
+      if (!syncRefreshBtn) {
+        return;
+      }
+
+      const state = getCloudReadyState();
+      syncRefreshBtn.disabled = !state.ready;
+      syncRefreshBtn.title = state.ready ? "从云端拉取最新数据" : state.message;
+    }
+
+    function buildSupabaseHeaders(extraHeaders = {}) {
+      const config = getCloudConfig();
+      return {
+        apikey: config.anonKey,
+        Authorization: `Bearer ${config.anonKey}`,
+        ...extraHeaders
+      };
+    }
+
+    function buildSupabaseUrl(path, query = "") {
+      const config = getCloudConfig();
+      const baseUrl = config.url.replace(/\/$/, "");
+      return `${baseUrl}/rest/v1/${path}${query ? `?${query}` : ""}`;
+    }
+
+    async function supabaseRequest(path, options = {}) {
+      const state = getCloudReadyState();
+
+      if (!state.ready) {
+        throw new Error("cloud_not_ready");
+      }
+
+      const response = await fetch(buildSupabaseUrl(path, options.query || ""), {
+        method: options.method || "GET",
+        headers: buildSupabaseHeaders(options.headers || {}),
+        body: options.body ? JSON.stringify(options.body) : undefined
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(errorText || `supabase_request_failed_${response.status}`);
+      }
+
+      if (response.status === 204) {
+        return [];
+      }
+
+      const text = await response.text();
+      return text ? JSON.parse(text) : [];
+    }
+
+    function getCloudSyncStatus() {
+      const raw = localStorage.getItem(CLOUD_SYNC_STATUS_KEY);
+
+      if (!raw) {
+        return null;
+      }
+
+      try {
+        return JSON.parse(raw);
+      } catch (error) {
+        return null;
+      }
+    }
+
+    function saveCloudSyncStatus(status) {
+      localStorage.setItem(CLOUD_SYNC_STATUS_KEY, JSON.stringify({
+        ...(getCloudSyncStatus() || {}),
+        ...status,
+        updatedAt: new Date().toISOString()
+      }));
+    }
+
+    function buildCurrentDataSnapshot() {
+      return {
+        customers: getCustomers(),
+        settings: getSettings()
+      };
+    }
+
+    function getPendingCloudSnapshot() {
+      const raw = localStorage.getItem(CLOUD_PENDING_SNAPSHOT_KEY);
+
+      if (!raw) {
+        return null;
+      }
+
+      try {
+        const snapshot = JSON.parse(raw);
+
+        if (!snapshot || typeof snapshot !== "object") {
+          return null;
+        }
+
+        return {
+          customers: Array.isArray(snapshot.customers) ? snapshot.customers : [],
+          settings: normalizeSettingsPayload(snapshot.settings)
+        };
+      } catch (error) {
+        return null;
+      }
+    }
+
+    function savePendingCloudSnapshot(snapshot = buildCurrentDataSnapshot()) {
+      localStorage.setItem(CLOUD_PENDING_SNAPSHOT_KEY, JSON.stringify({
+        customers: Array.isArray(snapshot.customers) ? snapshot.customers : [],
+        settings: normalizeSettingsPayload(snapshot.settings),
+        savedAt: new Date().toISOString()
+      }));
+    }
+
+    function clearPendingCloudSnapshot() {
+      localStorage.removeItem(CLOUD_PENDING_SNAPSHOT_KEY);
+    }
+
+    function normalizeFollowUpRecord(item, fallbackUpdatedAt = "") {
+      const source = item && typeof item === "object" ? item : {};
+      return {
+        id: String(source.id || generateId()),
+        follow_date: String(source.follow_date || "").trim(),
+        feedback: String(source.feedback || "").trim(),
+        progress: String(source.progress || "").trim(),
+        remaining_issue: String(source.remaining_issue || "").trim(),
+        execution: String(source.execution || "").trim(),
+        next_suggestion: String(source.next_suggestion || "").trim(),
+        next_follow_time: String(source.next_follow_time || "").trim(),
+        case_marked: Boolean(source.case_marked),
+        case_tags: normalizeTagList(source.case_tags),
+        case_summary: String(source.case_summary || "").trim(),
+        case_visibility: String(source.case_visibility || "").trim(),
+        createdAt: String(source.createdAt || fallbackUpdatedAt || new Date().toISOString()),
+        updatedAt: String(source.updatedAt || source.createdAt || fallbackUpdatedAt || new Date().toISOString())
+      };
+    }
+
+    function normalizeCustomerRecord(record) {
+      const source = record && typeof record === "object" ? record : {};
+      const now = new Date().toISOString();
+      const updatedAt = String(source.updatedAt || source.createdAt || now);
+
+      return {
+        id: String(source.id || generateId()),
+        values: source.values && typeof source.values === "object" && !Array.isArray(source.values) ? source.values : {},
+        serviceStatus: getCustomerServiceStatus(source),
+        note: String(source.note || "").trim(),
+        focusReminder: String(source.focusReminder || "").trim(),
+        tags: normalizeTagList(source.tags),
+        followUps: Array.isArray(source.followUps)
+          ? source.followUps.map((item) => normalizeFollowUpRecord(item, updatedAt))
+          : [],
+        createdAt: String(source.createdAt || updatedAt || now),
+        updatedAt
+      };
+    }
+
+    function buildCloudRowsFromSnapshot(snapshot) {
+      const normalizedCustomers = Array.isArray(snapshot.customers)
+        ? snapshot.customers.map(normalizeCustomerRecord)
+        : [];
+      const normalizedSettings = normalizeSettingsPayload(snapshot.settings);
+
+      const customerRows = normalizedCustomers.map((customer) => ({
+        id: customer.id,
+        values: customer.values,
+        service_status: customer.serviceStatus,
+        note: customer.note,
+        focus_reminder: customer.focusReminder,
+        tags: customer.tags,
+        created_at: customer.createdAt,
+        updated_at: customer.updatedAt
+      }));
+
+      const followUpRows = normalizedCustomers.flatMap((customer) => customer.followUps.map((followUp) => ({
+        id: followUp.id,
+        customer_id: customer.id,
+        follow_date: followUp.follow_date || null,
+        feedback: followUp.feedback,
+        progress: followUp.progress,
+        remaining_issue: followUp.remaining_issue,
+        execution: followUp.execution,
+        next_suggestion: followUp.next_suggestion,
+        next_follow_time: followUp.next_follow_time || null,
+        created_at: followUp.createdAt,
+        updated_at: followUp.updatedAt
+      })));
+
+      const caseRows = normalizedCustomers.flatMap((customer) => customer.followUps
+        .filter((followUp) => followUp.case_marked)
+        .map((followUp) => ({
+          id: followUp.id,
+          follow_up_id: followUp.id,
+          customer_id: customer.id,
+          case_marked: true,
+          case_tags: followUp.case_tags,
+          case_summary: followUp.case_summary,
+          case_visibility: followUp.case_visibility,
+          created_at: followUp.createdAt,
+          updated_at: followUp.updatedAt
+        })));
+
+      const settingsRows = [{
+        setting_key: CLOUD_SETTINGS_KEY,
+        value: normalizedSettings,
+        updated_at: new Date().toISOString()
+      }];
+
+      return {
+        customerRows,
+        followUpRows,
+        caseRows,
+        settingsRows
+      };
+    }
+
+    function buildSettingsFromCloudRows(rows) {
+      if (!Array.isArray(rows)) {
+        return null;
+      }
+
+      const targetRow = rows.find((item) => item && item.setting_key === CLOUD_SETTINGS_KEY);
+
+      if (!targetRow) {
+        return null;
+      }
+
+      return normalizeSettingsPayload(targetRow.value);
+    }
+
+    function buildCustomersFromCloudRows(customerRows, followUpRows, caseRows) {
+      const caseMap = new Map((Array.isArray(caseRows) ? caseRows : []).map((item) => [String(item.follow_up_id || item.id || ""), item]));
+      const followUpMap = new Map();
+
+      (Array.isArray(followUpRows) ? followUpRows : []).forEach((row) => {
+        const caseInfo = caseMap.get(String(row.id || ""));
+        const nextRecord = {
+          id: String(row.id || generateId()),
+          follow_date: String(row.follow_date || "").trim(),
+          feedback: String(row.feedback || "").trim(),
+          progress: String(row.progress || "").trim(),
+          remaining_issue: String(row.remaining_issue || "").trim(),
+          execution: String(row.execution || "").trim(),
+          next_suggestion: String(row.next_suggestion || "").trim(),
+          next_follow_time: String(row.next_follow_time || "").trim(),
+          case_marked: Boolean(caseInfo && caseInfo.case_marked),
+          case_tags: caseInfo ? normalizeTagList(caseInfo.case_tags) : [],
+          case_summary: caseInfo ? String(caseInfo.case_summary || "").trim() : "",
+          case_visibility: caseInfo ? String(caseInfo.case_visibility || "").trim() : "",
+          createdAt: String(row.created_at || new Date().toISOString()),
+          updatedAt: String(row.updated_at || row.created_at || new Date().toISOString())
+        };
+        const customerId = String(row.customer_id || "");
+        const list = followUpMap.get(customerId) || [];
+        list.push(nextRecord);
+        followUpMap.set(customerId, list);
+      });
+
+      return (Array.isArray(customerRows) ? customerRows : []).map((row) => ({
+        id: String(row.id || generateId()),
+        values: row.values && typeof row.values === "object" && !Array.isArray(row.values) ? row.values : {},
+        serviceStatus: CUSTOMER_SERVICE_STATUSES.includes(String(row.service_status || "").trim()) ? String(row.service_status).trim() : "初步了解",
+        note: String(row.note || "").trim(),
+        focusReminder: String(row.focus_reminder || "").trim(),
+        tags: normalizeTagList(row.tags),
+        followUps: (followUpMap.get(String(row.id || "")) || []).sort((a, b) => new Date(a.follow_date || a.createdAt || 0) - new Date(b.follow_date || b.createdAt || 0)),
+        createdAt: String(row.created_at || row.updated_at || new Date().toISOString()),
+        updatedAt: String(row.updated_at || row.created_at || new Date().toISOString())
+      })).sort((a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0));
+    }
+
+    async function fetchCloudRows() {
+      const [customers, followUps, cases, settings] = await Promise.all([
+        supabaseRequest("Customers", { query: "select=*" }),
+        supabaseRequest("FollowUps", { query: "select=*" }),
+        supabaseRequest("Cases", { query: "select=*" }),
+        supabaseRequest("AppSettings", { query: "select=*" })
+      ]);
+
+      return {
+        customers: Array.isArray(customers) ? customers : [],
+        followUps: Array.isArray(followUps) ? followUps : [],
+        cases: Array.isArray(cases) ? cases : [],
+        settings: Array.isArray(settings) ? settings : []
+      };
+    }
+
+    async function deleteRowsByIds(tableName, ids) {
+      if (!ids.length) {
+        return;
+      }
+
+      const encodedIds = ids.map((id) => encodeURIComponent(String(id))).join(",");
+      await supabaseRequest(tableName, {
+        method: "DELETE",
+        query: `id=in.(${encodedIds})`,
+        headers: {
+          Prefer: "return=minimal"
+        }
+      });
+    }
+
+    function refreshAllDataViews() {
+      renderCustomerTagFilterOptions();
+      renderCustomerServiceFilterOptions();
+      renderTagSettings();
+      renderCustomerList();
+      renderArchivedCustomers();
+      renderCaseLibrary();
+      renderPublicCases();
+      renderWeekFocus();
+      renderOverview();
+    }
+
+    function refreshCurrentView() {
+      if (currentView === "detail" && currentDetailCustomerId) {
+        const exists = getCustomers().some((item) => item.id === currentDetailCustomerId);
+
+        if (exists) {
+          openCustomerDetail(currentDetailCustomerId, currentCustomerBackView);
+          return;
+        }
+
+        switchView(currentCustomerBackView === "archived" ? "archived" : "list");
+        return;
+      }
+
+      if (currentView === "caseDetail" && currentCaseDetailCustomerId && currentCaseDetailId) {
+        const exists = getAllCaseRecords().some((item) => item.customerId === currentCaseDetailCustomerId && item.id === currentCaseDetailId);
+
+        if (exists) {
+          openCaseDetail(currentCaseDetailCustomerId, currentCaseDetailId);
+          return;
+        }
+
+        openCaseLibraryWithFilters(currentCaseVisibilityFilter, currentCaseTagFilter);
+        return;
+      }
+
+      if (currentView === "tagSettings") {
+        openTagSettings();
+        return;
+      }
+
+      if (currentView === "archived") {
+        renderArchivedCustomers();
+        switchView("archived");
+        return;
+      }
+
+      if (currentView === "caseLibrary") {
+        renderCaseLibrary();
+        switchView("caseLibrary");
+        return;
+      }
+
+      if (currentView === "publicCases") {
+        renderPublicCases();
+        switchView("publicCases");
+        return;
+      }
+
+      if (currentView === "weekFocus") {
+        renderWeekFocus();
+        switchView("weekFocus");
+        return;
+      }
+
+      if (currentView === "form") {
+        updateGenderFields();
+        renderStep();
+        switchView("form");
+        return;
+      }
+
+      if (currentView === "settings") {
+        switchView("settings");
+        return;
+      }
+
+      if (currentView === "overview") {
+        renderOverview();
+        switchView("overview");
+        return;
+      }
+
+      switchView("list");
+    }
+
+    async function syncSnapshotToCloud(snapshot, options = {}) {
+      const state = getCloudReadyState();
+
+      if (!state.ready) {
+        return { ok: false, reason: "cloud_not_ready" };
+      }
+
+      try {
+        const { customerRows, followUpRows, caseRows, settingsRows } = buildCloudRowsFromSnapshot(snapshot);
+        const [remoteCustomerIds, remoteFollowUpIds, remoteCaseIds] = await Promise.all([
+          supabaseRequest("Customers", { query: "select=id" }),
+          supabaseRequest("FollowUps", { query: "select=id" }),
+          supabaseRequest("Cases", { query: "select=id" })
+        ]);
+
+        if (customerRows.length) {
+          await supabaseRequest("Customers", {
+            method: "POST",
+            query: "on_conflict=id",
+            body: customerRows,
+            headers: {
+              "Content-Type": "application/json",
+              Prefer: "resolution=merge-duplicates,return=minimal"
+            }
+          });
+        }
+
+        if (followUpRows.length) {
+          await supabaseRequest("FollowUps", {
+            method: "POST",
+            query: "on_conflict=id",
+            body: followUpRows,
+            headers: {
+              "Content-Type": "application/json",
+              Prefer: "resolution=merge-duplicates,return=minimal"
+            }
+          });
+        }
+
+        if (caseRows.length) {
+          await supabaseRequest("Cases", {
+            method: "POST",
+            query: "on_conflict=id",
+            body: caseRows,
+            headers: {
+              "Content-Type": "application/json",
+              Prefer: "resolution=merge-duplicates,return=minimal"
+            }
+          });
+        }
+
+        if (settingsRows.length) {
+          await supabaseRequest("AppSettings", {
+            method: "POST",
+            query: "on_conflict=setting_key",
+            body: settingsRows,
+            headers: {
+              "Content-Type": "application/json",
+              Prefer: "resolution=merge-duplicates,return=minimal"
+            }
+          });
+        }
+
+        const remoteCustomerIdList = (Array.isArray(remoteCustomerIds) ? remoteCustomerIds : []).map((item) => String(item.id || ""));
+        const remoteFollowUpIdList = (Array.isArray(remoteFollowUpIds) ? remoteFollowUpIds : []).map((item) => String(item.id || ""));
+        const remoteCaseIdList = (Array.isArray(remoteCaseIds) ? remoteCaseIds : []).map((item) => String(item.id || ""));
+
+        const localCustomerIds = customerRows.map((item) => item.id);
+        const localFollowUpIds = followUpRows.map((item) => item.id);
+        const localCaseIds = caseRows.map((item) => item.id);
+
+        await deleteRowsByIds("Cases", remoteCaseIdList.filter((id) => !localCaseIds.includes(id)));
+        await deleteRowsByIds("FollowUps", remoteFollowUpIdList.filter((id) => !localFollowUpIds.includes(id)));
+        await deleteRowsByIds("Customers", remoteCustomerIdList.filter((id) => !localCustomerIds.includes(id)));
+
+        clearPendingCloudSnapshot();
+        saveCloudSyncStatus({
+          status: "success",
+          lastSuccessAt: new Date().toISOString(),
+          message: "云端同步成功"
+        });
+
+        if (options.showSuccess) {
+          showFeedback("云端数据已经同步好了。");
+        }
+
+        return { ok: true };
+      } catch (error) {
+        saveCloudSyncStatus({
+          status: "error",
+          lastErrorAt: new Date().toISOString(),
+          message: error && error.message ? error.message : "云端同步失败"
+        });
+
+        if (!options.silent) {
+          showFeedback("云端同步失败，当前内容已经先保存在本地。", "warning");
+        }
+
+        return { ok: false, error };
+      }
+    }
+
+    function queueCloudSync(options = {}) {
+      const config = getCloudConfig();
+
+      if (!config.enabled) {
+        return;
+      }
+
+      savePendingCloudSnapshot(buildCurrentDataSnapshot());
+
+      if (cloudSyncTimer) {
+        window.clearTimeout(cloudSyncTimer);
+      }
+
+      cloudSyncTimer = window.setTimeout(() => {
+        flushPendingCloudSync({
+          silent: options.silent !== false,
+          showSuccess: Boolean(options.showSuccess)
+        });
+      }, typeof options.delay === "number" ? options.delay : 600);
+    }
+
+    async function flushPendingCloudSync(options = {}) {
+      const pendingSnapshot = getPendingCloudSnapshot();
+
+      if (!pendingSnapshot) {
+        return { ok: true, skipped: true };
+      }
+
+      if (cloudSyncInProgress) {
+        cloudSyncRequestedAgain = true;
+        return { ok: true, queued: true };
+      }
+
+      const state = getCloudReadyState();
+
+      if (!state.ready) {
+        if (!options.silent && state.reason !== "disabled") {
+          showFeedback(state.message, "warning");
+        }
+
+        updateCloudSyncButtonState();
+        return { ok: false, reason: state.reason };
+      }
+
+      cloudSyncInProgress = true;
+
+      try {
+        return await syncSnapshotToCloud(pendingSnapshot, options);
+      } finally {
+        cloudSyncInProgress = false;
+
+        if (cloudSyncRequestedAgain) {
+          cloudSyncRequestedAgain = false;
+          queueCloudSync({ delay: 300, silent: options.silent, showSuccess: options.showSuccess });
+        }
+      }
+    }
+
+    function applyCloudDataToLocal(payload, options = {}) {
+      const customers = buildCustomersFromCloudRows(payload.customers, payload.followUps, payload.cases);
+      const nextSettings = buildSettingsFromCloudRows(payload.settings) || buildDefaultSettings();
+
+      saveCustomers(customers, { skipSync: true });
+      saveSettings(nextSettings, { skipSync: true });
+      restoreFormState();
+      updateGenderFields();
+      renderStep();
+      refreshAllDataViews();
+      refreshCurrentView();
+
+      if (!options.silent) {
+        showFeedback("已经从云端拉取到最新数据。");
+      }
+    }
+
+    async function loadCloudDataToLocal(options = {}) {
+      const state = getCloudReadyState();
+
+      if (!state.ready) {
+        if (!options.silent) {
+          showFeedback(state.message, state.reason === "disabled" ? "warning" : "error");
+        }
+
+        return { ok: false, reason: state.reason };
+      }
+
+      try {
+        const payload = await fetchCloudRows();
+        const hasCloudData = Boolean(
+          (payload.customers && payload.customers.length)
+          || (payload.followUps && payload.followUps.length)
+          || (payload.cases && payload.cases.length)
+          || (payload.settings && payload.settings.length)
+        );
+
+        if (!hasCloudData) {
+          if (!options.silent) {
+            showFeedback("云端目前还没有数据，当前先继续使用本地内容。", "warning");
+          }
+
+          return { ok: true, empty: true };
+        }
+
+        applyCloudDataToLocal(payload, options);
+        saveCloudSyncStatus({
+          status: "success",
+          lastPullAt: new Date().toISOString(),
+          message: "已从云端拉取最新数据"
+        });
+        return { ok: true };
+      } catch (error) {
+        saveCloudSyncStatus({
+          status: "error",
+          lastErrorAt: new Date().toISOString(),
+          message: error && error.message ? error.message : "云端拉取失败"
+        });
+
+        if (!options.silent) {
+          showFeedback("从云端拉取数据失败，当前继续使用本地内容。", "warning");
+        }
+
+        return { ok: false, error };
+      }
+    }
+
+    async function initializeCloudSync() {
+      updateCloudSyncButtonState();
+
+      const config = getCloudConfig();
+
+      if (!config.enabled) {
+        return;
+      }
+
+      const state = getCloudReadyState();
+
+      if (!state.ready) {
+        saveCloudSyncStatus({
+          status: "idle",
+          message: state.message
+        });
+        return;
+      }
+
+      const localSnapshot = buildCurrentDataSnapshot();
+      const pendingSnapshot = getPendingCloudSnapshot();
+
+      if (pendingSnapshot) {
+        const flushResult = await flushPendingCloudSync({ silent: true });
+
+        if (!flushResult.ok) {
+          return;
+        }
+      }
+
+      try {
+        const payload = await fetchCloudRows();
+        const hasCloudData = Boolean(
+          (payload.customers && payload.customers.length)
+          || (payload.followUps && payload.followUps.length)
+          || (payload.cases && payload.cases.length)
+          || (payload.settings && payload.settings.length)
+        );
+        const hasLocalData = Boolean(localSnapshot.customers.length);
+        const hasLocalSettings = JSON.stringify(normalizeSettingsPayload(localSnapshot.settings)) !== JSON.stringify(buildDefaultSettings());
+
+        if (!hasCloudData && (hasLocalData || hasLocalSettings)) {
+          savePendingCloudSnapshot(localSnapshot);
+          await flushPendingCloudSync({ silent: true });
+          return;
+        }
+
+        if (hasCloudData) {
+          applyCloudDataToLocal(payload, { silent: true });
+        }
+      } catch (error) {
+        saveCloudSyncStatus({
+          status: "error",
+          lastErrorAt: new Date().toISOString(),
+          message: error && error.message ? error.message : "初始化云端同步失败"
+        });
+      } finally {
+        updateCloudSyncButtonState();
+      }
+    }
+
+    function showFeedback(message, type = "success") {
+      if (!feedbackBar) {
+        return;
+      }
+
+      feedbackBar.textContent = message;
+      feedbackBar.className = `feedback-bar show${type === "success" ? "" : ` ${type}`}`;
+
+      if (feedbackTimer) {
+        window.clearTimeout(feedbackTimer);
+      }
+
+      feedbackTimer = window.setTimeout(() => {
+        feedbackBar.className = "feedback-bar";
+        feedbackBar.textContent = "";
+      }, 2200);
+    }
+
+    function setInlineMessage(elementId, message) {
+      const element = document.getElementById(elementId);
+
+      if (element) {
+        element.textContent = message;
+      }
+    }
+
+    function confirmDeletion(itemName, message) {
+      return window.confirm(`确定要删除${itemName}吗？${message}`);
+    }
+
+    function getListEmptyMessage(hasFilter) {
+      return hasFilter
+        ? "当前没有找到符合条件的内容。你可以调整搜索词或筛选条件后再试一次。"
+        : "当前还没有内容。你可以先新增一条记录开始使用。";
+    }
+
+    function getBackupPayload() {
+      return {
+        app: "customer-health-profile",
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        data: {
+          customers: getCustomers(),
+          formState: (() => {
+            const raw = localStorage.getItem(FORM_STATE_STORAGE_KEY);
+
+            if (!raw) {
+              return null;
+            }
+
+            try {
+              return JSON.parse(raw);
+            } catch (error) {
+              return null;
+            }
+          })(),
+          settings: getSettings()
+        }
+      };
+    }
+
+    function applyBackupPayload(payload) {
+      if (!payload || typeof payload !== "object" || !payload.data || !Array.isArray(payload.data.customers)) {
+        throw new Error("invalid_backup");
+      }
+
+      saveCustomers(payload.data.customers);
+
+      if (payload.data.settings) {
+        saveSettings(normalizeSettingsPayload(payload.data.settings));
+      } else {
+        saveSettings(buildDefaultSettings());
+      }
+
+      if (payload.data.formState) {
+        localStorage.setItem(FORM_STATE_STORAGE_KEY, JSON.stringify(payload.data.formState));
+      } else {
+        localStorage.removeItem(FORM_STATE_STORAGE_KEY);
+      }
+
+      restoreFormState();
+      updateGenderFields();
+      renderStep();
+      refreshAllDataViews();
+    }
+
+    function formatDateTime(value) {
+      if (!value) {
+        return "未保存";
+      }
+
+      const date = new Date(value);
+
+      if (Number.isNaN(date.getTime())) {
+        return "未保存";
+      }
+
+      return date.toLocaleString("zh-CN", {
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+
+    function formatDate(value) {
+      if (!value) {
+        return "未填写";
+      }
+
+      const date = new Date(value);
+
+      if (Number.isNaN(date.getTime())) {
+        return String(value);
+      }
+
+      return date.toLocaleDateString("zh-CN", {
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+      });
+    }
+
+    function parseDateOnly(value) {
+      if (!value || typeof value !== "string") {
+        return null;
+      }
+
+      const parts = value.split("-").map(Number);
+
+      if (parts.length !== 3 || parts.some((part) => Number.isNaN(part))) {
+        return null;
+      }
+
+      return new Date(parts[0], parts[1] - 1, parts[2]);
+    }
+
+    function getDateDiffFromToday(value) {
+      const targetDate = parseDateOnly(value);
+
+      if (!targetDate) {
+        return null;
+      }
+
+      const today = new Date();
+      const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      const diff = targetDate.getTime() - todayStart.getTime();
+      return Math.round(diff / 86400000);
+    }
+
+    function getTodayStart() {
+      const today = new Date();
+      return new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    }
+
+    function getCurrentWeekEnd() {
+      const todayStart = getTodayStart();
+      const day = todayStart.getDay();
+      const diffToSunday = day === 0 ? 0 : 7 - day;
+      return new Date(todayStart.getFullYear(), todayStart.getMonth(), todayStart.getDate() + diffToSunday);
+    }
+
+    function isDateInRange(value, startDate, endDate) {
+      const targetDate = parseDateOnly(value);
+
+      if (!targetDate) {
+        return false;
+      }
+
+      return targetDate.getTime() >= startDate.getTime() && targetDate.getTime() <= endDate.getTime();
+    }
+
+    function escapeHtml(value) {
+      return String(value || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/\"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function getDisplayValue(value) {
+      if (Array.isArray(value)) {
+        return value.length ? value.join("、") : "未填写";
+      }
+
+      return value ? String(value) : "未填写";
+    }
+
+    function generateId() {
+      return `customer_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+    }
+
+    function getCustomerTags(customer) {
+      return Array.isArray(customer.tags) ? customer.tags : [];
+    }
+
+    function getCustomerServiceStatus(customer) {
+      const value = String(customer.serviceStatus || "").trim();
+      return CUSTOMER_SERVICE_STATUSES.includes(value) ? value : "初步了解";
+    }
+
+    function getCustomerTagGroups() {
+      return getSettings().customerTags;
+    }
+
+    function getCustomerTagOptions() {
+      const groups = getCustomerTagGroups();
+      return [...groups.health, ...groups.management];
+    }
+
+    function renderCustomerTagFilterOptions() {
+      const options = getCustomerTagOptions();
+
+      if (currentCustomerTagFilter !== "all" && !options.includes(currentCustomerTagFilter)) {
+        currentCustomerTagFilter = "all";
+      }
+
+      customerTagFilter.innerHTML = `
+        <option value="all">全部客户标签</option>
+        ${options.map((tag) => `<option value="${escapeHtml(tag)}">${escapeHtml(tag)}</option>`).join("")}
+      `;
+      customerTagFilter.value = currentCustomerTagFilter;
+    }
+
+    function renderCustomerServiceFilterOptions() {
+      const activeStatuses = CUSTOMER_SERVICE_STATUSES.filter((status) => status !== "已归档");
+
+      if (currentCustomerServiceFilter !== "all" && !activeStatuses.includes(currentCustomerServiceFilter)) {
+        currentCustomerServiceFilter = "all";
+      }
+
+      customerServiceFilter.innerHTML = `
+        <option value="all">全部服务状态</option>
+        ${activeStatuses.map((status) => `<option value="${escapeHtml(status)}">${escapeHtml(status)}</option>`).join("")}
+      `;
+      customerServiceFilter.value = currentCustomerServiceFilter;
+    }
+
+    function buildTagList(tags) {
+      if (!Array.isArray(tags) || !tags.length) {
+        return "";
+      }
+
+      return `<div class="tag-list">${tags.map((tag) => `<span class="tag-chip">${escapeHtml(tag)}</span>`).join("")}</div>`;
+    }
+
+    function buildCustomerTagSection(customer) {
+      const selectedTags = getCustomerTags(customer);
+      const groups = getCustomerTagGroups();
+
+      return `
+        <section class="detail-section compact">
+          <h3>客户标签</h3>
+          <form id="customer-tags-form">
+            <div class="detail-grid">
+              <div class="detail-item">
+                <div class="detail-label">健康问题类</div>
+                <div class="choice-group">
+                  ${groups.health.map((tag) => `
+                    <label class="choice-chip">
+                      <input type="checkbox" name="customer_tags" value="${escapeHtml(tag)}" ${selectedTags.includes(tag) ? "checked" : ""}>
+                      ${escapeHtml(tag)}
+                    </label>
+                  `).join("")}
+                </div>
+              </div>
+              <div class="detail-item">
+                <div class="detail-label">管理状态类</div>
+                <div class="choice-group">
+                  ${groups.management.map((tag) => `
+                    <label class="choice-chip">
+                      <input type="checkbox" name="customer_tags" value="${escapeHtml(tag)}" ${selectedTags.includes(tag) ? "checked" : ""}>
+                      ${escapeHtml(tag)}
+                    </label>
+                  `).join("")}
+                </div>
+              </div>
+            </div>
+            <div class="actions" style="margin-top: 16px;">
+              <div class="inline-message" id="customer-tags-message"></div>
+              <div class="actions-right">
+                <button class="btn btn-secondary" type="submit">保存标签</button>
+              </div>
+            </div>
+          </form>
+        </section>
+      `;
+    }
+
+    function buildSettingsTagGroup(title, categoryKey, tags) {
+      const tagList = tags.length ? `
+        <div class="settings-tag-list">
+          ${tags.map((tag) => `
+            <div class="settings-tag-item">
+              <span>${escapeHtml(tag)}</span>
+              <button class="tag-delete-btn" type="button" data-tag-delete="${escapeHtml(tag)}" data-tag-category="${escapeHtml(categoryKey)}">删除</button>
+            </div>
+          `).join("")}
+        </div>
+      ` : `<div class="empty-state">当前这一类还没有标签。</div>`;
+
+      return `
+        <section class="detail-section compact">
+          <h3>${title}</h3>
+          ${tagList}
+        </section>
+      `;
+    }
+
+    function renderTagSettings() {
+      const groups = getCustomerTagGroups();
+
+      tagSettingsContent.innerHTML = `
+        ${buildSettingsTagGroup("健康问题类", "health", groups.health)}
+        ${buildSettingsTagGroup("管理状态类", "management", groups.management)}
+        <section class="detail-section compact">
+          <h3>新增标签</h3>
+          <form id="tag-settings-form" class="settings-add-form">
+            <div class="detail-grid">
+              <div class="field">
+                <label for="new-tag-name">标签名称</label>
+                <input id="new-tag-name" name="new_tag_name" type="text" placeholder="例如：血糖管理、肠胃敏感">
+              </div>
+              <div class="field">
+                <label for="new-tag-category">标签分类</label>
+                <select id="new-tag-category" name="new_tag_category">
+                  <option value="health">健康问题类</option>
+                  <option value="management">管理状态类</option>
+                </select>
+              </div>
+            </div>
+            <div class="actions">
+              <div class="inline-message" id="tag-settings-message"></div>
+              <div class="actions-right">
+                <button class="btn btn-secondary" type="submit">新增标签</button>
+              </div>
+            </div>
+          </form>
+        </section>
+      `;
+    }
+
+    function openTagSettings() {
+      renderTagSettings();
+      switchView("tagSettings");
+    }
+
+    function addCustomerTag(tagName, categoryKey) {
+      const name = String(tagName || "").trim();
+      const category = categoryKey === "management" ? "management" : "health";
+
+      if (!name) {
+        return { ok: false, message: "请输入标签名称。" };
+      }
+
+      const settings = getSettings();
+      const currentTags = [...settings.customerTags.health, ...settings.customerTags.management];
+
+      if (currentTags.includes(name)) {
+        return { ok: false, message: "这个标签已经存在了。" };
+      }
+
+      settings.customerTags[category] = normalizeTagList([...settings.customerTags[category], name]);
+      saveSettings(settings);
+      return { ok: true, message: "标签已新增。" };
+    }
+
+    function deleteCustomerTag(tagName, categoryKey) {
+      const settings = getSettings();
+      const category = categoryKey === "management" ? "management" : "health";
+      settings.customerTags[category] = settings.customerTags[category].filter((tag) => tag !== tagName);
+      saveSettings(settings);
+
+      const customers = getCustomers().map((customer) => ({
+        ...customer,
+        tags: getCustomerTags(customer).filter((tag) => tag !== tagName)
+      }));
+
+      saveCustomers(customers);
+
+      if (currentCustomerTagFilter === tagName) {
+        currentCustomerTagFilter = "all";
+      }
+    }
+
+    function updateMainNav(activeKey) {
+      Object.entries(mainNavButtons).forEach(([key, button]) => {
+        button.classList.toggle("active", key === activeKey);
+      });
+    }
+
+    function switchView(viewName) {
+      currentView = viewName;
+      Object.entries(views).forEach(([name, element]) => {
+        element.classList.toggle("active", name === viewName);
+      });
+
+      if (viewName === "overview") {
+        updateMainNav("overview");
+        topbarTitle.textContent = "首页概览";
+        topbarNote.textContent = "常用入口和整体情况都在这里，点一下就能继续使用。";
+      }
+
+      if (viewName === "weekFocus") {
+        updateMainNav("weekFocus");
+        topbarTitle.textContent = "本周重点";
+        topbarNote.textContent = "把这周最值得先处理的客户和案例放在一起，方便快速查看。";
+      }
+
+      if (viewName === "list") {
+        updateMainNav(currentFollowFilter === "week" || currentFollowFilter === "due" || currentFollowFilter === "today" || currentFollowFilter === "overdue" || currentFollowFilter === "soon" ? "pending" : "list");
+        topbarTitle.textContent = "客户列表";
+        topbarNote.textContent = "这里放的是正在跟进的客户，方便你日常查看和继续跟进。";
+      }
+
+      if (viewName === "archived") {
+        updateMainNav("archived");
+        topbarTitle.textContent = "归档客户";
+        topbarNote.textContent = "这里放的是暂时不需要日常处理的客户，需要时也可以随时恢复。";
+      }
+
+      if (viewName === "form") {
+        updateMainNav("");
+        topbarTitle.textContent = currentCustomerId ? "编辑客户档案" : "新建客户档案";
+        topbarNote.textContent = "按步骤慢慢填写就好，不需要一次把所有内容都想得很全。";
+      }
+
+      if (viewName === "detail") {
+        updateMainNav("");
+        topbarTitle.textContent = "客户详情";
+        topbarNote.textContent = "这里可以看到这位客户的关键信息、随访记录和日常备注。";
+      }
+
+      if (viewName === "caseLibrary") {
+        updateMainNav("caseLibrary");
+        topbarTitle.textContent = "案例库";
+        topbarNote.textContent = "这里集中放案例内容，方便你查看、筛选和后续整理。";
+      }
+
+      if (viewName === "caseDetail") {
+        updateMainNav("");
+        topbarTitle.textContent = "案例详情";
+        topbarNote.textContent = "这里可以看到这条案例的完整内容，也方便直接复制整理。";
+      }
+
+      if (viewName === "publicCases") {
+        updateMainNav("publicCases");
+        topbarTitle.textContent = "可公开案例";
+        topbarNote.textContent = "这里放适合公开使用的案例，方便你后续整理内容素材。";
+      }
+
+      if (viewName === "settings") {
+        updateMainNav("settings");
+        topbarTitle.textContent = "设置";
+        topbarNote.textContent = "一些常用设置和数据操作都放在这里，查找会更方便。";
+      }
+
+      if (viewName === "tagSettings") {
+        updateMainNav("tagSettings");
+        topbarTitle.textContent = "标签设置";
+        topbarNote.textContent = "在这里调整客户标签，改完以后会同步到详情页和筛选里。";
+      }
+    }
+
+    function collectFormData() {
+      const data = {};
+      const fields = Array.from(form.querySelectorAll("[name]"));
+
+      fields.forEach((field) => {
+        const { name, type } = field;
+
+        if (type === "checkbox") {
+          if (!Array.isArray(data[name])) {
+            data[name] = [];
+          }
+          if (field.checked) {
+            data[name].push(field.value);
+          }
+          return;
+        }
+
+        if (type === "radio") {
+          if (field.checked) {
+            data[name] = field.value;
+          } else if (!(name in data)) {
+            data[name] = "";
+          }
+          return;
+        }
+
+        data[name] = field.value;
+      });
+
+      return data;
+    }
+
+    function fillFormData(values) {
+      const fields = Array.from(form.querySelectorAll("[name]"));
+
+      fields.forEach((field) => {
+        const value = values[field.name];
+
+        if (field.type === "checkbox") {
+          field.checked = Array.isArray(value) && value.includes(field.value);
+          return;
+        }
+
+        if (field.type === "radio") {
+          field.checked = value === field.value;
+          return;
+        }
+
+        field.value = value || "";
+      });
+    }
+
+    function saveFormState(showMessage = false) {
+      const payload = {
+        customerId: currentCustomerId,
+        step: currentStep,
+        values: collectFormData()
+      };
+
+      localStorage.setItem(FORM_STATE_STORAGE_KEY, JSON.stringify(payload));
+
+      if (showMessage) {
+        saveMessage.textContent = "已保存，刚刚填写的内容已经记录好了。";
+        showFeedback("客户档案已经保存好了。");
+      }
+    }
+
+    function restoreFormState() {
+      const raw = localStorage.getItem(FORM_STATE_STORAGE_KEY);
+
+      if (!raw) {
+        return;
+      }
+
+      try {
+        const payload = JSON.parse(raw);
+        const values = payload.values || {};
+        fillFormData(values);
+
+        if (payload.step && payload.step >= 1 && payload.step <= totalPanels) {
+          currentStep = payload.step;
+        }
+
+        currentCustomerId = payload.customerId || null;
+      } catch (error) {
+        localStorage.removeItem(FORM_STATE_STORAGE_KEY);
+      }
+    }
+
+    function resetFormData() {
+      form.reset();
+      currentCustomerId = null;
+      currentStep = 1;
+      saveMessage.textContent = "";
+      localStorage.removeItem(FORM_STATE_STORAGE_KEY);
+      updateGenderFields();
+      renderStep();
+    }
+
+    function startNewCustomer() {
+      resetFormData();
+      currentDetailCustomerId = null;
+      currentCaseDetailCustomerId = null;
+      currentCaseDetailId = null;
+      switchView("form");
+    }
+
+    function renderCustomerList() {
+      const keyword = currentSearchKeyword.trim();
+      const normalizedKeyword = keyword.toLowerCase();
+      const customers = getCustomers().sort((a, b) => {
+        return new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0);
+      }).filter((customer) => {
+        if (getCustomerServiceStatus(customer) === "已归档") {
+          return false;
+        }
+
+        const name = String((customer.values || {}).name || "").toLowerCase();
+        const matchesKeyword = !normalizedKeyword || name.includes(normalizedKeyword);
+        const tags = getCustomerTags(customer);
+        const matchesTag = currentCustomerTagFilter === "all" || tags.includes(currentCustomerTagFilter);
+        const serviceStatus = getCustomerServiceStatus(customer);
+        const matchesService = currentCustomerServiceFilter === "all" || serviceStatus === currentCustomerServiceFilter;
+        const status = getFollowStatus(customer);
+        const matchesStatus = currentFollowFilter === "all"
+          || (currentFollowFilter === "week" && getWeekDueCustomers().some((item) => item.id === customer.id))
+          || (currentFollowFilter === "due" && ["today", "overdue", "soon"].includes(status.key))
+          || status.key === currentFollowFilter;
+        return matchesKeyword && matchesTag && matchesService && matchesStatus;
+      });
+
+      if (!customers.length) {
+        const hasFilter = Boolean(keyword || currentFollowFilter !== "all" || currentCustomerTagFilter !== "all" || currentCustomerServiceFilter !== "all");
+        customerList.innerHTML = `
+          <div class="empty-state">
+            ${hasFilter
+              ? "当前没有找到符合条件的客户。<br>你可以调整搜索词或筛选条件后再试一次。"
+              : "当前还没有客户档案。<br>点击“新建客户”即可开始创建第一份档案。"}
+          </div>
+        `;
+        return;
+      }
+
+      const totalPages = Math.max(1, Math.ceil(customers.length / CUSTOMER_PAGE_SIZE));
+      currentListPage = Math.min(currentListPage, totalPages);
+      const startIndex = (currentListPage - 1) * CUSTOMER_PAGE_SIZE;
+      const pagedCustomers = customers.slice(startIndex, startIndex + CUSTOMER_PAGE_SIZE);
+
+      const itemsHtml = pagedCustomers.map((customer) => {
+        const values = customer.values || {};
+        const tags = getCustomerTags(customer);
+        const serviceStatus = getCustomerServiceStatus(customer);
+        const status = getFollowStatus(customer);
+        const displayStatus = currentFollowFilter === "week" && status.key === "none" && getWeekDueCustomers().some((item) => item.id === customer.id)
+          ? { key: "soon", label: "本周待跟进" }
+          : status;
+        return `
+          <article class="customer-card">
+            <div class="customer-card-header">
+              <h3 class="customer-name">${escapeHtml(values.name || "未命名客户")}</h3>
+              <div class="customer-status">${escapeHtml(serviceStatus)}</div>
+              <div class="customer-status ${displayStatus.key}">${displayStatus.label}</div>
+              ${buildTagList(tags)}
+            </div>
+            <div class="customer-actions">
+              <button class="btn btn-ghost" type="button" data-action="view" data-id="${customer.id}">查看详情</button>
+              <button class="btn btn-secondary" type="button" data-action="edit" data-id="${customer.id}">编辑</button>
+              <button class="btn btn-ghost" type="button" data-action="delete" data-id="${customer.id}">删除</button>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      const paginationHtml = totalPages > 1 ? `
+        <div class="list-pagination">
+          <div class="list-page-info">第 ${currentListPage} 页 / 共 ${totalPages} 页</div>
+          <div class="list-page-actions">
+            <button class="btn btn-ghost" type="button" data-page-action="prev" ${currentListPage === 1 ? "disabled" : ""}>上一页</button>
+            <button class="btn btn-ghost" type="button" data-page-action="next" ${currentListPage === totalPages ? "disabled" : ""}>下一页</button>
+          </div>
+        </div>
+      ` : "";
+
+      customerList.innerHTML = `${itemsHtml}${paginationHtml}`;
+    }
+
+    function renderArchivedCustomers() {
+      const customers = getCustomers()
+        .filter((customer) => getCustomerServiceStatus(customer) === "已归档")
+        .sort((a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0));
+
+      if (!customers.length) {
+        archivedCustomerList.innerHTML = `
+          <div class="empty-state">
+            当前还没有已归档客户。<br>
+            当客户服务状态改为“已归档”后，会自动显示在这里。
+          </div>
+        `;
+        return;
+      }
+
+      archivedCustomerList.innerHTML = customers.map((customer) => {
+        const values = customer.values || {};
+        const tags = getCustomerTags(customer);
+
+        return `
+          <article class="customer-card">
+            <div class="customer-card-header">
+              <h3 class="customer-name">${escapeHtml(values.name || "未命名客户")}</h3>
+              <div class="customer-status">${escapeHtml(getCustomerServiceStatus(customer))}</div>
+              ${buildTagList(tags)}
+            </div>
+            <div class="customer-actions">
+              <button class="btn btn-ghost" type="button" data-archived-action="view" data-id="${customer.id}">查看详情</button>
+              <select data-archived-status-select="${customer.id}">
+                ${CUSTOMER_SERVICE_STATUSES.filter((status) => status !== "已归档").map((status) => `<option value="${escapeHtml(status)}">${escapeHtml(status)}</option>`).join("")}
+              </select>
+              <button class="btn btn-secondary" type="button" data-archived-action="restore" data-id="${customer.id}">恢复</button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function restoreArchivedCustomer(customerId, nextStatus) {
+      const customers = getCustomers();
+      const customerIndex = customers.findIndex((item) => item.id === customerId);
+
+      if (customerIndex < 0) {
+        return false;
+      }
+
+      const safeStatus = CUSTOMER_SERVICE_STATUSES.includes(nextStatus) && nextStatus !== "已归档"
+        ? nextStatus
+        : "长期保养";
+
+      customers[customerIndex] = {
+        ...customers[customerIndex],
+        serviceStatus: safeStatus,
+        updatedAt: new Date().toISOString()
+      };
+
+      saveCustomers(customers);
+      renderCustomerServiceFilterOptions();
+      renderCustomerList();
+      renderArchivedCustomers();
+      renderCaseLibrary();
+      renderPublicCases();
+      renderWeekFocus();
+      renderOverview();
+      return true;
+    }
+
+    function buildDetailSection(title, items) {
+      const rows = items.map((item) => `
+        <div class="detail-item">
+          <div class="detail-label">${item.label}</div>
+          <div class="detail-value">${escapeHtml(getDisplayValue(item.value))}</div>
+        </div>
+      `).join("");
+
+      return `
+        <section class="detail-section">
+          <h3>${title}</h3>
+          <div class="detail-grid">${rows}</div>
+        </section>
+      `;
+    }
+
+    function buildQuickActionSection() {
+      return `
+        <section class="detail-section compact">
+          <h3>快捷操作</h3>
+          <div class="quick-actions">
+            <button class="btn btn-secondary quick-action-btn" type="button" id="detail-edit-main-btn">编辑档案</button>
+            <button class="btn btn-primary quick-action-btn" type="button" id="detail-add-followup-btn">新增随访</button>
+            <button class="btn btn-ghost quick-action-btn" type="button" id="detail-mark-case-btn">标记案例</button>
+            <button class="btn btn-ghost quick-action-btn" type="button" id="detail-delete-btn">删除客户</button>
+          </div>
+        </section>
+      `;
+    }
+
+    function buildCustomerMemoSection(customer) {
+      return `
+        <section class="detail-section compact">
+          <h3>客户备注与重点提醒</h3>
+          <form id="customer-memo-form">
+            <div class="fields">
+              <div class="field full">
+                <label for="customer-note">客户备注</label>
+                <textarea id="customer-note" name="customer_note" placeholder="例如：沟通时比较谨慎、家里带娃辛苦、执行力一般、需要多鼓励">${escapeHtml(customer.note || "")}</textarea>
+              </div>
+              <div class="field full">
+                <label for="customer-focus-reminder">重点提醒</label>
+                <textarea id="customer-focus-reminder" name="customer_focus_reminder" placeholder="例如：下次重点问睡眠有没有继续好转，提醒晚饭别太晚">${escapeHtml(customer.focusReminder || "")}</textarea>
+              </div>
+            </div>
+            <div class="actions">
+              <div class="inline-message" id="customer-memo-message"></div>
+              <div class="actions-right">
+                <button class="btn btn-secondary" type="submit">保存备注与提醒</button>
+              </div>
+            </div>
+          </form>
+        </section>
+      `;
+    }
+
+    function buildCustomerServiceSection(customer) {
+      const currentStatus = getCustomerServiceStatus(customer);
+
+      return `
+        <section class="detail-section compact">
+          <h3>服务状态</h3>
+          <form id="customer-service-form">
+            <div class="fields">
+              <div class="field full">
+                <label for="customer-service-status">当前服务状态</label>
+                <select id="customer-service-status" name="customer_service_status">
+                  ${CUSTOMER_SERVICE_STATUSES.map((status) => `<option value="${escapeHtml(status)}" ${currentStatus === status ? "selected" : ""}>${escapeHtml(status)}</option>`).join("")}
+                </select>
+              </div>
+            </div>
+            <div class="actions">
+              <div class="inline-message" id="customer-service-message"></div>
+              <div class="actions-right">
+                <button class="btn btn-secondary" type="submit">保存服务状态</button>
+              </div>
+            </div>
+          </form>
+        </section>
+      `;
+    }
+
+    function getSortedFollowUps(customer) {
+      const followUps = Array.isArray(customer.followUps) ? customer.followUps.slice() : [];
+
+      return followUps.sort((a, b) => {
+        const timeA = new Date(a.follow_date || a.createdAt || 0).getTime();
+        const timeB = new Date(b.follow_date || b.createdAt || 0).getTime();
+        return timeA - timeB;
+      });
+    }
+
+    function getLatestFollowUp(customer) {
+      const followUps = getSortedFollowUps(customer);
+      return followUps.length ? followUps[followUps.length - 1] : null;
+    }
+
+    function getUpcomingFollowUpDate(customer) {
+      const followUps = getSortedFollowUps(customer);
+
+      for (let index = followUps.length - 1; index >= 0; index -= 1) {
+        if (followUps[index].next_follow_time) {
+          return followUps[index].next_follow_time;
+        }
+      }
+
+      return "";
+    }
+
+    function getFollowStatus(customer) {
+      const nextFollowTime = getUpcomingFollowUpDate(customer);
+      const diffDays = getDateDiffFromToday(nextFollowTime);
+
+      if (diffDays === null) {
+        return { key: "none", label: "暂无安排" };
+      }
+
+      if (diffDays < 0) {
+        return { key: "overdue", label: "已逾期待跟进" };
+      }
+
+      if (diffDays === 0) {
+        return { key: "today", label: "今日待跟进" };
+      }
+
+      if (diffDays <= 3) {
+        return { key: "soon", label: "未来3天待跟进" };
+      }
+
+      return { key: "none", label: "暂无安排" };
+    }
+
+    function getAllCaseRecords() {
+      return getCustomers().flatMap((customer) => {
+        const customerName = (customer.values || {}).name || "未命名客户";
+        const followUps = Array.isArray(customer.followUps) ? customer.followUps : [];
+
+        return followUps
+          .filter((item) => item.case_marked)
+          .map((item) => ({
+            id: item.id,
+            customerId: customer.id,
+            customerName,
+            customerValues: customer.values || {},
+            followUp: item
+          }));
+      }).sort((a, b) => {
+        return new Date(b.followUp.follow_date || b.followUp.createdAt || 0) - new Date(a.followUp.follow_date || a.followUp.createdAt || 0);
+      });
+    }
+
+    function getPublicCaseName(name) {
+      const value = String(name || "案例客户").trim();
+
+      if (!value) {
+        return "案例客户";
+      }
+
+      return `${value.charAt(0)}**`;
+    }
+
+    function buildCaseCopyText(record, version) {
+      const followUp = record.followUp || {};
+      const isPublic = version === "public";
+      const displayName = isPublic ? getPublicCaseName(record.customerName) : (record.customerName || "未命名客户");
+      const lines = [
+        `客户：${displayName}`,
+        `改善标签：${getDisplayValue(followUp.case_tags)}`,
+        `跟进日期：${formatDate(followUp.follow_date)}`,
+        `案例亮点摘要：${getDisplayValue(followUp.case_summary)}`,
+        `是否可公开：${getDisplayValue(followUp.case_visibility)}`
+      ];
+
+      if (!isPublic) {
+        lines.push(`本次反馈：${getDisplayValue(followUp.feedback)}`);
+        lines.push(`改善变化：${getDisplayValue(followUp.progress)}`);
+      }
+
+      return lines.join("\n");
+    }
+
+    async function copyTextToClipboard(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return;
+      }
+
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.setAttribute("readonly", "readonly");
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand("copy");
+      document.body.removeChild(textarea);
+    }
+
+    async function copyCaseSummary(record, version, triggerButton) {
+      try {
+        await copyTextToClipboard(buildCaseCopyText(record, version));
+
+        if (triggerButton instanceof HTMLElement) {
+          const originalText = triggerButton.textContent;
+          triggerButton.textContent = "已复制";
+          window.setTimeout(() => {
+            triggerButton.textContent = originalText;
+          }, 1200);
+        }
+      } catch (error) {
+        showFeedback("复制失败，请稍后重试。", "error");
+      }
+    }
+
+    function exportAllData() {
+      const rawFormState = localStorage.getItem(FORM_STATE_STORAGE_KEY);
+      let formState = null;
+
+      if (rawFormState) {
+        try {
+          formState = JSON.parse(rawFormState);
+        } catch (error) {
+          formState = null;
+        }
+      }
+
+      const payload = {
+        app: "customer-health-profile",
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        data: {
+          customers: getCustomers(),
+          formState,
+          settings: getSettings()
+        }
+      };
+
+      const blob = new Blob([JSON.stringify(payload, null, 2)], {
+        type: "application/json;charset=utf-8"
+      });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
+
+      link.href = url;
+      link.download = `客户健康档案备份-${stamp}.json`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    function applyImportedData(payload) {
+      if (!payload || typeof payload !== "object" || !payload.data || !Array.isArray(payload.data.customers)) {
+        throw new Error("invalid_backup");
+      }
+
+      saveCustomers(payload.data.customers);
+
+      if (payload.data.settings) {
+        saveSettings(normalizeSettingsPayload(payload.data.settings));
+      } else {
+        saveSettings(buildDefaultSettings());
+      }
+
+      if (payload.data.formState) {
+        localStorage.setItem(FORM_STATE_STORAGE_KEY, JSON.stringify(payload.data.formState));
+      } else {
+        localStorage.removeItem(FORM_STATE_STORAGE_KEY);
+      }
+
+      restoreFormState();
+      updateGenderFields();
+      renderStep();
+      refreshAllDataViews();
+      switchView("overview");
+    }
+
+    function renderOverview() {
+      const customers = getCustomers();
+      const cases = getAllCaseRecords();
+      const dueCount = customers.filter((customer) => ["today", "overdue", "soon"].includes(getFollowStatus(customer).key)).length;
+      const todayCount = customers.filter((customer) => getFollowStatus(customer).key === "today").length;
+      const publicCaseCount = cases.filter((record) => record.followUp.case_visibility === "可公开").length;
+
+      overviewStats.innerHTML = `
+        <article class="overview-stat" data-overview-action="customers-all">
+          <p class="overview-stat-label">客户总数</p>
+          <p class="overview-stat-value">${customers.length}</p>
+        </article>
+        <article class="overview-stat" data-overview-action="customers-pending">
+          <p class="overview-stat-label">待跟进客户数</p>
+          <p class="overview-stat-value">${dueCount}</p>
+        </article>
+        <article class="overview-stat" data-overview-action="cases-all">
+          <p class="overview-stat-label">案例总数</p>
+          <p class="overview-stat-value">${cases.length}</p>
+        </article>
+        <article class="overview-stat" data-overview-action="cases-public">
+          <p class="overview-stat-label">可公开案例数</p>
+          <p class="overview-stat-value">${publicCaseCount}</p>
+        </article>
+      `;
+
+      const latestCustomers = customers
+        .slice()
+        .sort((a, b) => new Date(b.createdAt || b.updatedAt || 0) - new Date(a.createdAt || a.updatedAt || 0))
+        .slice(0, 5);
+
+      recentCustomers.innerHTML = latestCustomers.length ? latestCustomers.map((customer) => `
+        <article class="overview-item" data-overview-customer-id="${customer.id}">
+          <p class="overview-item-title">${escapeHtml((customer.values || {}).name || "未命名客户")}</p>
+          <p class="overview-item-meta">建档时间：${escapeHtml(formatDateTime(customer.createdAt || customer.updatedAt))}</p>
+        </article>
+      `).join("") : `
+        <div class="empty-state">当前还没有客户档案。<br>先新建一位客户即可开始使用。</div>
+      `;
+
+      const latestCases = cases.slice(0, 5);
+      recentCases.innerHTML = latestCases.length ? latestCases.map((record) => `
+        <article class="overview-item" data-overview-case-id="${record.id}" data-overview-case-customer-id="${record.customerId}">
+          <p class="overview-item-title">${escapeHtml(record.customerName)}</p>
+          <p class="overview-item-meta">
+            跟进日期：${escapeHtml(formatDate(record.followUp.follow_date))}<br>
+            ${escapeHtml(getDisplayValue(record.followUp.case_summary))}
+          </p>
+        </article>
+      `).join("") : `
+        <div class="empty-state">当前还没有案例。<br>先在随访记录里标记一条案例后，这里就会自动显示。</div>
+      `;
+
+      const pendingAction = homeActions.querySelector('[data-home-action="customers-pending"] .home-action-note');
+      if (pendingAction) {
+        pendingAction.textContent = `快速查看今日待跟进、已逾期和未来3天待跟进客户。当前今日待跟进 ${todayCount} 人。`;
+      }
+    }
+
+    function setFollowFilter(filterKey) {
+      currentFollowFilter = filterKey;
+      Array.from(followFilterGroup.querySelectorAll(".filter-chip")).forEach((button) => {
+        button.classList.toggle("active", button.dataset.followFilter === filterKey);
+      });
+    }
+
+    function setCaseVisibilityFilter(filterValue) {
+      currentCaseVisibilityFilter = filterValue;
+      Array.from(caseVisibilityFilterGroup.querySelectorAll(".filter-chip")).forEach((button) => {
+        button.classList.toggle("active", button.dataset.caseVisibility === filterValue);
+      });
+    }
+
+    function openCustomerListWithFilter(filterKey) {
+      currentSearchKeyword = "";
+      customerSearch.value = "";
+      currentListPage = 1;
+      setFollowFilter(filterKey);
+      renderCustomerList();
+      switchView("list");
+    }
+
+    function openCaseLibraryWithFilters(visibilityFilter, tagFilter = "all") {
+      setCaseVisibilityFilter(visibilityFilter);
+      currentCaseTagFilter = tagFilter;
+      caseTagFilter.value = tagFilter;
+      renderCaseLibrary();
+      switchView("caseLibrary");
+    }
+
+    function deleteCaseRecord(customerId, caseId) {
+      const customers = getCustomers();
+      const customerIndex = customers.findIndex((item) => item.id === customerId);
+
+      if (customerIndex < 0) {
+        return false;
+      }
+
+      const followUps = Array.isArray(customers[customerIndex].followUps)
+        ? customers[customerIndex].followUps.slice()
+        : [];
+      const followUpIndex = followUps.findIndex((item) => item.id === caseId);
+
+      if (followUpIndex < 0) {
+        return false;
+      }
+
+      followUps[followUpIndex] = {
+        ...followUps[followUpIndex],
+        case_marked: false,
+        case_tags: [],
+        case_summary: "",
+        case_visibility: ""
+      };
+
+      customers[customerIndex] = {
+        ...customers[customerIndex],
+        followUps,
+        updatedAt: new Date().toISOString()
+      };
+
+      saveCustomers(customers);
+      renderCustomerList();
+      renderCaseLibrary();
+      renderPublicCases();
+      renderWeekFocus();
+      renderOverview();
+      return true;
+    }
+
+    function getPublicCaseRecords() {
+      return getAllCaseRecords().filter((record) => record.followUp.case_visibility === "可公开");
+    }
+
+    function getWeekDueCustomers() {
+      const todayStart = getTodayStart();
+      const weekEnd = getCurrentWeekEnd();
+
+      return getCustomers().filter((customer) => {
+        const nextFollowTime = getUpcomingFollowUpDate(customer);
+        return isDateInRange(nextFollowTime, todayStart, weekEnd);
+      });
+    }
+
+    function getOverdueCustomers() {
+      return getCustomers().filter((customer) => getFollowStatus(customer).key === "overdue");
+    }
+
+    function getThisWeekNewCases() {
+      const todayStart = getTodayStart();
+      const weekEnd = getCurrentWeekEnd();
+
+      return getAllCaseRecords().filter((record) => {
+        return isDateInRange(record.followUp.createdAt ? record.followUp.createdAt.slice(0, 10) : "", todayStart, weekEnd);
+      });
+    }
+
+    function getRecentFollowedCustomers() {
+      const todayStart = getTodayStart();
+      const sevenDaysAgo = new Date(todayStart.getFullYear(), todayStart.getMonth(), todayStart.getDate() - 6);
+
+      return getCustomers()
+        .map((customer) => ({
+          customer,
+          latestFollowUp: getLatestFollowUp(customer)
+        }))
+        .filter((item) => {
+          const followDate = item.latestFollowUp ? item.latestFollowUp.follow_date : "";
+          return isDateInRange(followDate, sevenDaysAgo, todayStart);
+        })
+        .sort((a, b) => {
+          return new Date((b.latestFollowUp && b.latestFollowUp.follow_date) || 0) - new Date((a.latestFollowUp && a.latestFollowUp.follow_date) || 0);
+        });
+    }
+
+    function getRecentPublicCases() {
+      return getPublicCaseRecords().slice(0, 5);
+    }
+
+    function buildPublicCasesCopyText(records) {
+      return records.map((record, index) => {
+        const followUp = record.followUp || {};
+        return [
+          `${index + 1}. 客户：${getPublicCaseName(record.customerName)}`,
+          `改善标签：${getDisplayValue(followUp.case_tags)}`,
+          `跟进日期：${formatDate(followUp.follow_date)}`,
+          `案例亮点摘要：${getDisplayValue(followUp.case_summary)}`
+        ].join("\n");
+      }).join("\n\n");
+    }
+
+    function renderPublicCases() {
+      const records = getPublicCaseRecords().filter((record) => {
+        const tags = Array.isArray(record.followUp.case_tags) ? record.followUp.case_tags : [];
+        return currentPublicCaseTagFilter === "all" || tags.includes(currentPublicCaseTagFilter);
+      });
+
+      if (!records.length) {
+        publicCasesList.innerHTML = `
+          <div class="empty-state">
+            当前没有找到符合条件的可公开案例。<br>
+            你可以调整筛选条件，或先新增一条可公开案例。
+          </div>
+        `;
+        return;
+      }
+
+      publicCasesList.innerHTML = records.map((record) => {
+        const followUp = record.followUp;
+        const tags = Array.isArray(followUp.case_tags) && followUp.case_tags.length
+          ? followUp.case_tags.map((tag) => `<span class="case-pill">${escapeHtml(tag)}</span>`).join("")
+          : '<span class="case-pill">未设置标签</span>';
+
+        return `
+          <article class="case-card">
+            <div class="case-card-head">
+              <div>
+                <h3 class="case-card-title">${escapeHtml(getPublicCaseName(record.customerName))}</h3>
+                <p class="case-card-meta">跟进日期：${escapeHtml(formatDate(followUp.follow_date))}</p>
+              </div>
+              <span class="case-pill public">可公开</span>
+            </div>
+            <div class="case-card-tags">${tags}</div>
+            <div class="case-card-summary">${escapeHtml(getDisplayValue(followUp.case_summary))}</div>
+            <div class="customer-actions">
+              <button class="btn btn-ghost" type="button" data-public-case-action="view" data-case-id="${record.id}" data-customer-id="${record.customerId}">查看详情</button>
+              <button class="btn btn-ghost" type="button" data-public-case-action="copy" data-case-id="${record.id}" data-customer-id="${record.customerId}">复制公开版</button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function buildWeekFocusItems(items, type) {
+      if (!items.length) {
+        return `<div class="empty-state">这里暂时还没有需要处理的内容。</div>`;
+      }
+
+      if (type === "customer") {
+        return items.map((item) => {
+          const customer = item.customer || item;
+          const name = (customer.values || {}).name || "未命名客户";
+          const meta = item.meta || "";
+
+          return `
+            <article class="overview-item" data-week-customer-id="${customer.id}">
+              <p class="overview-item-title">${escapeHtml(name)}</p>
+              <p class="overview-item-meta">${escapeHtml(meta)}</p>
+            </article>
+          `;
+        }).join("");
+      }
+
+      return items.map((record) => `
+        <article class="overview-item" data-week-case-id="${record.id}" data-week-case-customer-id="${record.customerId}">
+          <p class="overview-item-title">${escapeHtml(record.customerName)}</p>
+          <p class="overview-item-meta">${escapeHtml(formatDate(record.followUp.follow_date || record.followUp.createdAt))}<br>${escapeHtml(getDisplayValue(record.followUp.case_summary))}</p>
+        </article>
+      `).join("");
+    }
+
+    function renderWeekFocus() {
+      const weekDueCustomers = getWeekDueCustomers().map((customer) => ({
+        customer,
+        meta: `下次跟进：${formatDate(getUpcomingFollowUpDate(customer))}`
+      }));
+      const overdueCustomers = getOverdueCustomers().map((customer) => ({
+        customer,
+        meta: `已逾期，原定跟进：${formatDate(getUpcomingFollowUpDate(customer))}`
+      }));
+      const thisWeekCases = getThisWeekNewCases().slice(0, 5);
+      const recentFollowedCustomers = getRecentFollowedCustomers().slice(0, 5).map((item) => ({
+        customer: item.customer,
+        meta: `最近跟进：${formatDate(item.latestFollowUp ? item.latestFollowUp.follow_date : "")}`
+      }));
+      const recentPublicCases = getRecentPublicCases();
+
+      weekFocusSections.innerHTML = `
+        <section class="overview-panel">
+          <div class="overview-panel-header">
+            <h3>本周待跟进客户</h3>
+            <button class="btn btn-ghost" type="button" data-week-action="week-customers">查看全部</button>
+          </div>
+          <div class="overview-list">${buildWeekFocusItems(weekDueCustomers, "customer")}</div>
+        </section>
+        <section class="overview-panel">
+          <div class="overview-panel-header">
+            <h3>已逾期客户</h3>
+            <button class="btn btn-ghost" type="button" data-week-action="overdue-customers">查看全部</button>
+          </div>
+          <div class="overview-list">${buildWeekFocusItems(overdueCustomers, "customer")}</div>
+        </section>
+        <section class="overview-panel">
+          <div class="overview-panel-header">
+            <h3>本周新增案例</h3>
+            <button class="btn btn-ghost" type="button" data-week-action="week-cases">查看案例库</button>
+          </div>
+          <div class="overview-list">${buildWeekFocusItems(thisWeekCases, "case")}</div>
+        </section>
+        <section class="overview-panel">
+          <div class="overview-panel-header">
+            <h3>最近跟进客户</h3>
+            <button class="btn btn-ghost" type="button" data-week-action="recent-followed">查看客户列表</button>
+          </div>
+          <div class="overview-list">${buildWeekFocusItems(recentFollowedCustomers, "customer")}</div>
+        </section>
+        <section class="overview-panel">
+          <div class="overview-panel-header">
+            <h3>可公开案例提醒</h3>
+            <button class="btn btn-ghost" type="button" data-week-action="public-cases">查看清单</button>
+          </div>
+          <div class="overview-list">${buildWeekFocusItems(recentPublicCases, "case")}</div>
+        </section>
+      `;
+    }
+
+    function renderCaseLibrary() {
+      const records = getAllCaseRecords().filter((record) => {
+        const matchesVisibility = currentCaseVisibilityFilter === "all"
+          || record.followUp.case_visibility === currentCaseVisibilityFilter;
+        const tags = Array.isArray(record.followUp.case_tags) ? record.followUp.case_tags : [];
+        const matchesTag = currentCaseTagFilter === "all" || tags.includes(currentCaseTagFilter);
+        return matchesVisibility && matchesTag;
+      });
+
+      if (!records.length) {
+        caseLibraryList.innerHTML = `
+          <div class="empty-state">
+            当前没有找到符合条件的案例。<br>
+            你可以调整筛选条件，或先在随访记录里标记一条案例。
+          </div>
+        `;
+        return;
+      }
+
+      caseLibraryList.innerHTML = records.map((record) => {
+        const followUp = record.followUp;
+        const tags = Array.isArray(followUp.case_tags) && followUp.case_tags.length
+          ? followUp.case_tags.map((tag) => `<span class="case-pill">${escapeHtml(tag)}</span>`).join("")
+          : '<span class="case-pill">未设置标签</span>';
+
+        return `
+          <article class="case-card">
+            <div class="case-card-head">
+              <div>
+                <h3 class="case-card-title">${escapeHtml(record.customerName)}</h3>
+                <p class="case-card-meta">
+                  跟进日期：${escapeHtml(formatDate(followUp.follow_date))}<br>
+                  公开状态：${escapeHtml(getDisplayValue(followUp.case_visibility))}
+                </p>
+              </div>
+              <span class="case-pill ${followUp.case_visibility === "可公开" ? "public" : ""}">${escapeHtml(getDisplayValue(followUp.case_visibility))}</span>
+            </div>
+            <div class="case-card-tags">${tags}</div>
+            <div class="case-card-summary">${escapeHtml(getDisplayValue(followUp.case_summary))}</div>
+            <div class="customer-actions">
+              <button class="btn btn-ghost" type="button" data-case-action="view" data-case-id="${record.id}" data-customer-id="${record.customerId}">查看详情</button>
+              <button class="btn btn-secondary" type="button" data-case-action="customer" data-customer-id="${record.customerId}">查看客户详情</button>
+              <button class="btn btn-ghost" type="button" data-case-action="copy-internal" data-case-id="${record.id}" data-customer-id="${record.customerId}">复制内部版</button>
+              <button class="btn btn-ghost" type="button" data-case-action="copy-public" data-case-id="${record.id}" data-customer-id="${record.customerId}">复制公开版</button>
+              <button class="btn btn-ghost" type="button" data-case-action="delete" data-case-id="${record.id}" data-customer-id="${record.customerId}">删除案例</button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function openCaseDetail(customerId, caseId) {
+      const record = getAllCaseRecords().find((item) => item.customerId === customerId && item.id === caseId);
+
+      if (!record) {
+        return;
+      }
+
+      currentCaseDetailCustomerId = customerId;
+      currentCaseDetailId = caseId;
+
+      const followUp = record.followUp;
+      const customerValues = record.customerValues || {};
+
+      caseDetailCard.innerHTML = `
+        <div class="detail-header">
+          <div>
+            <h2 class="detail-title">${escapeHtml(record.customerName)}的案例详情</h2>
+            <p class="detail-meta">
+              跟进日期：${escapeHtml(formatDate(followUp.follow_date))}<br>
+              公开状态：${escapeHtml(getDisplayValue(followUp.case_visibility))}
+            </p>
+          </div>
+          <div class="customer-actions">
+            <button class="btn btn-ghost" type="button" id="case-detail-back-btn">返回</button>
+            <button class="btn btn-secondary" type="button" id="case-detail-customer-btn">查看客户详情</button>
+            <button class="btn btn-ghost" type="button" id="case-detail-delete-btn">删除案例</button>
+          </div>
+        </div>
+        <section class="detail-section compact">
+          <h3>复制案例摘要</h3>
+          <div class="copy-actions">
+            <button class="btn btn-secondary" type="button" id="case-copy-internal-btn">复制内部版</button>
+            <button class="btn btn-ghost" type="button" id="case-copy-public-btn">复制公开版</button>
+          </div>
+        </section>
+        <div class="detail-sections">
+          ${buildDetailSection("客户信息", [
+            { label: "客户姓名", value: record.customerName },
+            { label: "性别", value: customerValues.gender },
+            { label: "年龄", value: customerValues.age },
+            { label: "联系方式", value: customerValues.contact }
+          ])}
+          ${buildDetailSection("随访内容", [
+            { label: "本次反馈", value: followUp.feedback },
+            { label: "改善变化", value: followUp.progress },
+            { label: "仍存在的问题", value: followUp.remaining_issue },
+            { label: "当前执行情况", value: followUp.execution },
+            { label: "下一步建议", value: followUp.next_suggestion },
+            { label: "下次跟进时间", value: formatDate(followUp.next_follow_time) }
+          ])}
+          ${buildDetailSection("案例标记信息", [
+            { label: "改善标签", value: followUp.case_tags },
+            { label: "案例亮点摘要", value: followUp.case_summary },
+            { label: "是否可公开", value: followUp.case_visibility }
+          ])}
+        </div>
+      `;
+
+      document.getElementById("case-detail-back-btn").addEventListener("click", () => {
+        renderCaseLibrary();
+        switchView("caseLibrary");
+      });
+
+      document.getElementById("case-detail-customer-btn").addEventListener("click", () => {
+        openCustomerDetail(customerId);
+      });
+
+      document.getElementById("case-detail-delete-btn").addEventListener("click", () => {
+        const confirmed = confirmDeletion("这条案例", "删掉以后，这条内容不会再出现在案例库里，但客户资料和原始随访记录都会保留。");
+
+        if (!confirmed) {
+          return;
+        }
+
+        const deleted = deleteCaseRecord(customerId, caseId);
+
+        if (deleted) {
+          showFeedback("这条案例已经移出案例库了。");
+          openCaseLibraryWithFilters(currentCaseVisibilityFilter, currentCaseTagFilter);
+        }
+      });
+
+      document.getElementById("case-copy-internal-btn").addEventListener("click", (event) => {
+        copyCaseSummary(record, "internal", event.currentTarget);
+      });
+
+      document.getElementById("case-copy-public-btn").addEventListener("click", (event) => {
+        copyCaseSummary(record, "public", event.currentTarget);
+      });
+
+      switchView("caseDetail");
+    }
+
+    function buildFollowUpSection(customer) {
+      const followUps = getSortedFollowUps(customer);
+      const listHtml = followUps.length ? `
+        <div class="followup-list">
+          ${followUps.map((item, index) => `
+            <article class="followup-item">
+              <div class="followup-item-header">
+                <div>
+                  <h4 class="followup-item-title">第 ${index + 1} 次随访</h4>
+                  <p class="followup-item-time">跟进日期：${escapeHtml(formatDate(item.follow_date))}</p>
+                </div>
+                <div>
+                  ${item.case_marked ? '<div class="case-tag">已标记为案例</div>' : ""}
+                  <div class="detail-label" style="margin-top: 6px;">记录时间：${escapeHtml(formatDateTime(item.createdAt))}</div>
+                </div>
+              </div>
+              <div class="detail-grid">
+                <div class="detail-item">
+                  <div class="detail-label">本次反馈</div>
+                  <div class="detail-value">${escapeHtml(getDisplayValue(item.feedback))}</div>
+                </div>
+                <div class="detail-item">
+                  <div class="detail-label">改善变化</div>
+                  <div class="detail-value">${escapeHtml(getDisplayValue(item.progress))}</div>
+                </div>
+                <div class="detail-item">
+                  <div class="detail-label">仍存在的问题</div>
+                  <div class="detail-value">${escapeHtml(getDisplayValue(item.remaining_issue))}</div>
+                </div>
+                <div class="detail-item">
+                  <div class="detail-label">当前执行情况</div>
+                  <div class="detail-value">${escapeHtml(getDisplayValue(item.execution))}</div>
+                </div>
+                <div class="detail-item">
+                  <div class="detail-label">下一步建议</div>
+                  <div class="detail-value">${escapeHtml(getDisplayValue(item.next_suggestion))}</div>
+                </div>
+                <div class="detail-item">
+                  <div class="detail-label">下次跟进时间</div>
+                  <div class="detail-value">${escapeHtml(formatDate(item.next_follow_time))}</div>
+                </div>
+              </div>
+              ${item.case_marked ? `
+                <div class="case-box">
+                  <h5>案例标记信息</h5>
+                  <div class="detail-grid">
+                    <div class="detail-item">
+                      <div class="detail-label">改善标签</div>
+                      <div class="detail-value">${escapeHtml(getDisplayValue(item.case_tags))}</div>
+                    </div>
+                    <div class="detail-item">
+                      <div class="detail-label">是否可公开</div>
+                      <div class="detail-value">${escapeHtml(getDisplayValue(item.case_visibility))}</div>
+                    </div>
+                    <div class="detail-item">
+                      <div class="detail-label">案例亮点摘要</div>
+                      <div class="detail-value">${escapeHtml(getDisplayValue(item.case_summary))}</div>
+                    </div>
+                  </div>
+                </div>
+              ` : ""}
+            </article>
+          `).join("")}
+        </div>
+      ` : `
+        <div class="followup-empty">
+          当前还没有随访记录。<br>
+          可以直接在下方新增第一条随访记录。
+        </div>
+      `;
+
+      return `
+        <section class="detail-section">
+          <h3>随访记录</h3>
+          ${listHtml}
+          <div class="subsection" style="margin-top: 16px;">
+            <h4 class="subsection-title">新增随访记录</h4>
+            <form id="followup-form" class="followup-form">
+              <div class="fields">
+                <div class="field">
+                  <label for="follow-date">跟进日期</label>
+                  <input id="follow-date" name="follow_date" type="date">
+                </div>
+                <div class="field">
+                  <label for="next-follow-time">下次跟进时间</label>
+                  <input id="next-follow-time" name="next_follow_time" type="date">
+                </div>
+                <div class="field full">
+                  <label for="follow-feedback">本次反馈</label>
+                  <textarea id="follow-feedback" name="feedback" placeholder="这次沟通里，客户主要说了什么"></textarea>
+                </div>
+                <div class="field full">
+                  <label for="follow-progress">改善变化</label>
+                  <textarea id="follow-progress" name="progress" placeholder="例如：睡得更稳了、精神比之前好一些、排便更顺了"></textarea>
+                </div>
+                <div class="field full">
+                  <label for="follow-remaining-issue">仍存在的问题</label>
+                  <textarea id="follow-remaining-issue" name="remaining_issue" placeholder="还有哪些问题没完全改善，后面还需要继续盯着看"></textarea>
+                </div>
+                <div class="field full">
+                  <label for="follow-execution">当前执行情况</label>
+                  <textarea id="follow-execution" name="execution" placeholder="例如：饮食配合得怎么样、作息有没有跟上、运动做得如何"></textarea>
+                </div>
+                <div class="field full">
+                  <label for="follow-next-suggestion">下一步建议</label>
+                  <textarea id="follow-next-suggestion" name="next_suggestion" placeholder="下次沟通前，最想让客户先做到哪几件事"></textarea>
+                </div>
+                <div class="field full">
+                  <label class="choice-chip" for="case-marked">
+                    <input id="case-marked" name="case_marked" type="checkbox" value="yes">
+                    是否值得整理为案例
+                  </label>
+                </div>
+                <div class="field full">
+                  <span class="group-label">改善标签</span>
+                  <div class="choice-group">
+                    <label class="choice-chip"><input name="case_tags" type="checkbox" value="睡眠改善">睡眠改善</label>
+                    <label class="choice-chip"><input name="case_tags" type="checkbox" value="排便改善">排便改善</label>
+                    <label class="choice-chip"><input name="case_tags" type="checkbox" value="夜尿改善">夜尿改善</label>
+                    <label class="choice-chip"><input name="case_tags" type="checkbox" value="情绪改善">情绪改善</label>
+                    <label class="choice-chip"><input name="case_tags" type="checkbox" value="体力改善">体力改善</label>
+                    <label class="choice-chip"><input name="case_tags" type="checkbox" value="体重/代谢改善">体重/代谢改善</label>
+                    <label class="choice-chip"><input name="case_tags" type="checkbox" value="更年期相关改善">更年期相关改善</label>
+                    <label class="choice-chip"><input name="case_tags" type="checkbox" value="其他">其他</label>
+                  </div>
+                </div>
+                <div class="field full">
+                  <label for="case-summary">案例亮点摘要</label>
+                  <textarea id="case-summary" name="case_summary" placeholder="用一句到两句记下最值得分享的变化亮点"></textarea>
+                </div>
+                <div class="field full">
+                  <span class="group-label">是否可公开</span>
+                  <div class="choice-group">
+                    <label class="choice-chip"><input name="case_visibility" type="radio" value="可公开">可公开</label>
+                    <label class="choice-chip"><input name="case_visibility" type="radio" value="仅内部使用">仅内部使用</label>
+                  </div>
+                </div>
+              </div>
+              <div class="actions" style="margin-top: 0;">
+                <div class="inline-message" id="followup-message"></div>
+                <div class="actions-right">
+                  <button class="btn btn-primary" type="submit">保存随访记录</button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </section>
+      `;
+    }
+
+    function openCustomerDetail(customerId, originView = currentView === "archived" ? "archived" : "list") {
+      const customer = getCustomers().find((item) => item.id === customerId);
+
+      if (!customer) {
+        return;
+      }
+
+      currentDetailCustomerId = customerId;
+      currentCustomerBackView = originView === "archived" ? "archived" : "list";
+
+      const values = customer.values || {};
+      const latestFollowUp = getLatestFollowUp(customer);
+      const nextFollowUpDate = getUpcomingFollowUpDate(customer);
+      const followStatus = getFollowStatus(customer);
+
+      detailCard.innerHTML = `
+        <div class="detail-header">
+          <div>
+            <h2 class="detail-title">${escapeHtml(values.name || "未命名客户")}</h2>
+            <p class="detail-meta">
+              最近更新时间：${escapeHtml(formatDateTime(customer.updatedAt))}<br>
+              服务状态：${escapeHtml(getCustomerServiceStatus(customer))}<br>
+              最近一次跟进时间：${escapeHtml(formatDate(latestFollowUp ? latestFollowUp.follow_date : ""))}<br>
+              下次跟进时间：${escapeHtml(formatDate(nextFollowUpDate))}<br>
+              跟进状态：${escapeHtml(followStatus.label)}
+            </p>
+          </div>
+          <div class="customer-actions">
+            <button class="btn btn-ghost" type="button" id="detail-back-btn">返回</button>
+            <button class="btn btn-secondary" type="button" id="detail-edit-btn">编辑</button>
+          </div>
+        </div>
+        <div class="detail-sections">
+          ${buildDetailSection("基本信息", [
+            { label: "姓名", value: values.name },
+            { label: "性别", value: values.gender },
+            { label: "年龄", value: values.age },
+            { label: "身高体重", value: values.body_size },
+            { label: "联系方式", value: values.contact }
+          ])}
+          ${buildDetailSection("健康档案概览", [
+            { label: "当前最困扰的1-3个问题", value: values.main_issue },
+            { label: "入睡情况", value: values.sleep_start },
+            { label: "排便情况", value: values.bowel_issue },
+            { label: "情绪整体状态", value: values.emotion_state },
+            { label: "体温感受", value: values.temp_feel },
+            { label: "慢病史", value: values.history },
+            { label: "用药情况", value: values.medicine },
+            { label: "配合度", value: values.cooperate },
+            { label: "最想优先改善什么", value: values.priority_goal }
+          ])}
+          ${buildCustomerServiceSection(customer)}
+          ${buildCustomerMemoSection(customer)}
+          ${buildCustomerTagSection(customer)}
+          ${buildQuickActionSection()}
+          ${buildFollowUpSection(customer)}
+        </div>
+      `;
+
+      document.getElementById("detail-back-btn").addEventListener("click", () => {
+        if (currentCustomerBackView === "archived") {
+          renderArchivedCustomers();
+          switchView("archived");
+          return;
+        }
+
+        renderCustomerList();
+        switchView("list");
+      });
+
+      document.getElementById("detail-edit-btn").addEventListener("click", () => {
+        openCustomerForEdit(customerId);
+      });
+
+      document.getElementById("detail-edit-main-btn").addEventListener("click", () => {
+        openCustomerForEdit(customerId);
+      });
+
+      document.getElementById("detail-add-followup-btn").addEventListener("click", () => {
+        const followDateField = document.getElementById("follow-date");
+        if (followDateField) {
+          followDateField.scrollIntoView({ behavior: "smooth", block: "center" });
+          followDateField.focus();
+        }
+      });
+
+      document.getElementById("detail-mark-case-btn").addEventListener("click", () => {
+        const caseMarkedField = document.getElementById("case-marked");
+        if (caseMarkedField) {
+          caseMarkedField.checked = true;
+          caseMarkedField.scrollIntoView({ behavior: "smooth", block: "center" });
+          caseMarkedField.focus();
+        }
+      });
+
+      document.getElementById("detail-delete-btn").addEventListener("click", () => {
+        const confirmed = confirmDeletion("这位客户", "删除后，这份档案和相关记录会从当前浏览器中移除，之后无法恢复。");
+        if (confirmed) {
+          deleteCustomerRecord(customerId);
+        }
+      });
+
+      document.getElementById("customer-tags-form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const formData = new FormData(event.currentTarget);
+        const nextTags = formData.getAll("customer_tags").map((item) => String(item).trim()).filter(Boolean);
+        const customers = getCustomers();
+        const customerIndex = customers.findIndex((item) => item.id === customerId);
+
+        if (customerIndex < 0) {
+          return;
+        }
+
+        customers[customerIndex] = {
+          ...customers[customerIndex],
+          tags: nextTags,
+          updatedAt: new Date().toISOString()
+        };
+
+        saveCustomers(customers);
+        renderCustomerTagFilterOptions();
+        renderCustomerList();
+        renderCaseLibrary();
+        renderPublicCases();
+        renderWeekFocus();
+        renderOverview();
+
+        setInlineMessage("customer-tags-message", "已保存。");
+        showFeedback("客户标签已经更新好了。");
+      });
+
+      document.getElementById("customer-service-form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const formData = new FormData(event.currentTarget);
+        const nextStatus = String(formData.get("customer_service_status") || "").trim();
+        const customers = getCustomers();
+        const customerIndex = customers.findIndex((item) => item.id === customerId);
+
+        if (customerIndex < 0) {
+          return;
+        }
+
+        customers[customerIndex] = {
+          ...customers[customerIndex],
+          serviceStatus: CUSTOMER_SERVICE_STATUSES.includes(nextStatus) ? nextStatus : "初步了解",
+          updatedAt: new Date().toISOString()
+        };
+
+        saveCustomers(customers);
+        renderCustomerServiceFilterOptions();
+        renderCustomerList();
+        renderCaseLibrary();
+        renderPublicCases();
+        renderWeekFocus();
+        renderOverview();
+
+        setInlineMessage("customer-service-message", "已保存。");
+        showFeedback("服务状态已经更新好了。");
+      });
+
+      document.getElementById("customer-memo-form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const formData = new FormData(event.currentTarget);
+        const customers = getCustomers();
+        const customerIndex = customers.findIndex((item) => item.id === customerId);
+
+        if (customerIndex < 0) {
+          return;
+        }
+
+        customers[customerIndex] = {
+          ...customers[customerIndex],
+          note: String(formData.get("customer_note") || "").trim(),
+          focusReminder: String(formData.get("customer_focus_reminder") || "").trim(),
+          updatedAt: new Date().toISOString()
+        };
+
+        saveCustomers(customers);
+        renderCustomerList();
+        renderCaseLibrary();
+        renderPublicCases();
+        renderWeekFocus();
+        renderOverview();
+
+        setInlineMessage("customer-memo-message", "已保存。");
+        showFeedback("备注和重点提醒已经保存好了。");
+      });
+
+      document.getElementById("followup-form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const followForm = event.currentTarget;
+        const followFormData = new FormData(followForm);
+        const followUpRecord = {
+          id: generateId(),
+          follow_date: String(followFormData.get("follow_date") || "").trim(),
+          feedback: String(followFormData.get("feedback") || "").trim(),
+          progress: String(followFormData.get("progress") || "").trim(),
+          remaining_issue: String(followFormData.get("remaining_issue") || "").trim(),
+          execution: String(followFormData.get("execution") || "").trim(),
+          next_suggestion: String(followFormData.get("next_suggestion") || "").trim(),
+          next_follow_time: String(followFormData.get("next_follow_time") || "").trim(),
+          case_marked: followFormData.get("case_marked") === "yes",
+          case_tags: followFormData.getAll("case_tags").map((item) => String(item).trim()).filter(Boolean),
+          case_summary: String(followFormData.get("case_summary") || "").trim(),
+          case_visibility: String(followFormData.get("case_visibility") || "").trim(),
+          createdAt: new Date().toISOString()
+        };
+
+        const customers = getCustomers();
+        const customerIndex = customers.findIndex((item) => item.id === customerId);
+
+        if (customerIndex < 0) {
+          return;
+        }
+
+        const nextCustomer = {
+          ...customers[customerIndex],
+          followUps: [...(Array.isArray(customers[customerIndex].followUps) ? customers[customerIndex].followUps : []), followUpRecord],
+          updatedAt: new Date().toISOString()
+        };
+
+        customers[customerIndex] = nextCustomer;
+        saveCustomers(customers);
+        renderCustomerList();
+        renderCaseLibrary();
+        renderPublicCases();
+        renderWeekFocus();
+        renderOverview();
+        openCustomerDetail(customerId);
+
+        setInlineMessage("followup-message", "已保存。");
+        showFeedback("这次随访已经记录好了。");
+      });
+
+      switchView("detail");
+    }
+
+    function openCustomerForEdit(customerId) {
+      const customer = getCustomers().find((item) => item.id === customerId);
+
+      if (!customer) {
+        return;
+      }
+
+      currentCustomerId = customer.id;
+      currentDetailCustomerId = customer.id;
+      currentStep = 1;
+      fillFormData(customer.values || {});
+      updateGenderFields();
+      saveMessage.textContent = "";
+      saveFormState();
+      renderStep();
+      switchView("form");
+    }
+
+    function saveCustomerRecord(showMessage = false) {
+      const customers = getCustomers();
+      const values = collectFormData();
+      const now = new Date().toISOString();
+      const customerId = currentCustomerId || generateId();
+      const existingIndex = customers.findIndex((item) => item.id === customerId);
+      const record = {
+        id: customerId,
+        values,
+        createdAt: existingIndex >= 0 ? (customers[existingIndex].createdAt || customers[existingIndex].updatedAt || now) : now,
+        serviceStatus: existingIndex >= 0 ? getCustomerServiceStatus(customers[existingIndex]) : "初步了解",
+        note: existingIndex >= 0 ? String(customers[existingIndex].note || "") : "",
+        focusReminder: existingIndex >= 0 ? String(customers[existingIndex].focusReminder || "") : "",
+        tags: existingIndex >= 0 && Array.isArray(customers[existingIndex].tags)
+          ? customers[existingIndex].tags
+          : [],
+        followUps: existingIndex >= 0 && Array.isArray(customers[existingIndex].followUps)
+          ? customers[existingIndex].followUps
+          : [],
+        updatedAt: now
+      };
+
+      if (existingIndex >= 0) {
+        customers[existingIndex] = record;
+      } else {
+        customers.push(record);
+      }
+
+      currentCustomerId = customerId;
+      saveCustomers(customers);
+      saveFormState(showMessage);
+      renderCustomerList();
+      renderCaseLibrary();
+      renderPublicCases();
+      renderWeekFocus();
+      renderOverview();
+    }
+
+    function deleteCustomerRecord(customerId) {
+      const customers = getCustomers();
+      const nextCustomers = customers.filter((item) => item.id !== customerId);
+
+      saveCustomers(nextCustomers);
+      currentListPage = 1;
+
+      if (currentDetailCustomerId === customerId) {
+        currentDetailCustomerId = null;
+      }
+
+      if (currentCaseDetailCustomerId === customerId) {
+        currentCaseDetailCustomerId = null;
+        currentCaseDetailId = null;
+      }
+
+      if (currentCustomerId === customerId) {
+        resetFormData();
+      }
+
+      renderCustomerList();
+      renderArchivedCustomers();
+      renderCaseLibrary();
+      renderPublicCases();
+      renderWeekFocus();
+      renderOverview();
+      switchView(currentCustomerBackView === "archived" ? "archived" : "list");
+      saveMessage.textContent = "";
+    }
+
+    function migrateLegacySingleRecord() {
+      const hasCustomers = getCustomers().length > 0;
+      const legacyRaw = localStorage.getItem(STORAGE_KEY);
+
+      if (hasCustomers || !legacyRaw) {
+        return;
+      }
+
+      try {
+        const legacy = JSON.parse(legacyRaw);
+        const values = legacy.values || {};
+
+        if (!Object.keys(values).length) {
+          return;
+        }
+
+        const customers = [{
+          id: generateId(),
+          values,
+          serviceStatus: "初步了解",
+          note: "",
+          focusReminder: "",
+          createdAt: new Date().toISOString(),
+          tags: [],
+          followUps: [],
+          updatedAt: new Date().toISOString()
+        }];
+
+        saveCustomers(customers);
+      } catch (error) {
+        return;
+      }
+    }
+
+    function updateGenderFields() {
+      const value = genderSelect.value;
+      femaleFields.forEach((field) => field.classList.toggle("active", value === "female"));
+      maleFields.forEach((field) => field.classList.toggle("active", value === "male"));
+    }
+
+    function renderStep() {
+      panels.forEach((panel, index) => {
+        panel.classList.toggle("active", index + 1 === currentStep);
+      });
+
+      progressText.textContent = `第${currentStep}步 / 共${totalPanels}步`;
+      progressFill.style.width = `${(currentStep / totalPanels) * 100}%`;
+      prevBtn.style.visibility = currentStep === 1 ? "hidden" : "visible";
+      nextBtn.textContent = currentStep === totalPanels ? "保存" : "下一步";
+    }
+
+    prevBtn.addEventListener("click", () => {
+      if (currentStep > 1) {
+        saveFormState();
+        currentStep -= 1;
+        renderStep();
+      }
+    });
+
+    nextBtn.addEventListener("click", () => {
+      if (currentStep < totalPanels) {
+        saveFormState();
+        currentStep += 1;
+        renderStep();
+        return;
+      }
+
+      saveCustomerRecord(true);
+    });
+
+    cancelBtn.addEventListener("click", () => {
+      resetFormData();
+      switchView("list");
+      renderCustomerList();
+    });
+
+    homeBtn.addEventListener("click", () => {
+      renderOverview();
+      switchView("overview");
+    });
+
+    weekFocusBtn.addEventListener("click", () => {
+      renderWeekFocus();
+      switchView("weekFocus");
+    });
+
+    homeActions.addEventListener("click", (event) => {
+      const target = event.target;
+
+      if (!(target instanceof HTMLElement)) {
+        return;
+      }
+
+      const actionButton = target.closest("[data-home-action]");
+
+      if (!(actionButton instanceof HTMLElement)) {
+        return;
+      }
+
+      const { homeAction } = actionButton.dataset;
+
+      if (homeAction === "customers-all") {
+        openCustomerListWithFilter("all");
+      }
+
+      if (homeAction === "new-customer") {
+        startNewCustomer();
+      }
+
+      if (homeAction === "customers-pending") {
+        openCustomerListWithFilter("due");
+      }
+
+      if (homeAction === "cases-all") {
+        openCaseLibraryWithFilters("all", "all");
+      }
+    });
+
+    listBtn.addEventListener("click", () => {
+      if (currentView === "form") {
+        saveFormState();
+      }
+      openCustomerListWithFilter("all");
+    });
+
+    pendingBtn.addEventListener("click", () => {
+      openCustomerListWithFilter("due");
+    });
+
+    archivedBtn.addEventListener("click", () => {
+      renderArchivedCustomers();
+      switchView("archived");
+    });
+
+    caseLibraryBtn.addEventListener("click", () => {
+      openCaseLibraryWithFilters("all", currentCaseTagFilter || "all");
+    });
+
+    publicCasesBtn.addEventListener("click", () => {
+      renderPublicCases();
+      switchView("publicCases");
+    });
+
+    settingsBtn.addEventListener("click", () => {
+      switchView("settings");
+    });
+
+    tagSettingsBtn.addEventListener("click", () => {
+      openTagSettings();
+    });
+
+    syncRefreshBtn.addEventListener("click", async () => {
+      if (currentView === "form") {
+        saveFormState();
+      }
+
+      const state = getCloudReadyState();
+
+      if (!state.ready) {
+        showFeedback(state.message, state.reason === "library" ? "error" : "warning");
+        return;
+      }
+
+      const hasPendingSnapshot = Boolean(getPendingCloudSnapshot());
+
+      if (hasPendingSnapshot) {
+        const syncResult = await flushPendingCloudSync({ silent: false });
+
+        if (!syncResult.ok) {
+          showFeedback("当前还有没同步到云端的本地内容，已经先保留在本机，没有覆盖。", "warning");
+          return;
+        }
+      }
+
+      await loadCloudDataToLocal({ silent: false });
+    });
+
+    exportBtn.addEventListener("click", () => {
+      exportAllData();
+      showFeedback("备份已经开始下载了。");
+    });
+
+    importBtn.addEventListener("click", () => {
+      importFileInput.value = "";
+      importFileInput.click();
+    });
+
+    importFileInput.addEventListener("change", async (event) => {
+      const file = event.target.files && event.target.files[0];
+
+      if (!file) {
+        return;
+      }
+
+      const confirmed = window.confirm("确定要导入这份备份吗？导入后会覆盖当前浏览器里的本地数据。");
+
+      if (!confirmed) {
+        importFileInput.value = "";
+        return;
+      }
+
+      try {
+        const text = await file.text();
+        const payload = JSON.parse(text);
+        applyImportedData(payload);
+        showFeedback("备份已经导入，当前内容已恢复。");
+      } catch (error) {
+        showFeedback("导入失败，请确认你选择的是本工具导出的 JSON 备份文件。", "error");
+      } finally {
+        importFileInput.value = "";
+      }
+    });
+
+    newBtn.addEventListener("click", () => {
+      startNewCustomer();
+    });
+
+    settingsActions.addEventListener("click", (event) => {
+      const target = event.target;
+
+      if (!(target instanceof HTMLElement)) {
+        return;
+      }
+
+      const actionButton = target.closest("[data-settings-action]");
+
+      if (!(actionButton instanceof HTMLElement)) {
+        return;
+      }
+
+      const { settingsAction } = actionButton.dataset;
+
+      if (settingsAction === "tag-settings") {
+        openTagSettings();
+      }
+
+      if (settingsAction === "export-data") {
+        exportAllData();
+        showFeedback("备份已经开始下载了。");
+      }
+
+      if (settingsAction === "import-data") {
+        importFileInput.value = "";
+        importFileInput.click();
+      }
+    });
+
+    customerSearch.addEventListener("input", (event) => {
+      currentSearchKeyword = event.target.value || "";
+      currentListPage = 1;
+      renderCustomerList();
+    });
+
+    customerTagFilter.addEventListener("change", (event) => {
+      currentCustomerTagFilter = event.target.value || "all";
+      currentListPage = 1;
+      renderCustomerList();
+    });
+
+    customerServiceFilter.addEventListener("change", (event) => {
+      currentCustomerServiceFilter = event.target.value || "all";
+      currentListPage = 1;
+      renderCustomerList();
+    });
+
+    tagSettingsContent.addEventListener("submit", (event) => {
+      const target = event.target;
+
+      if (!(target instanceof HTMLFormElement) || target.id !== "tag-settings-form") {
+        return;
+      }
+
+      event.preventDefault();
+      const formData = new FormData(target);
+      const result = addCustomerTag(formData.get("new_tag_name"), formData.get("new_tag_category"));
+
+      if (!result.ok) {
+        setInlineMessage("tag-settings-message", result.message);
+        return;
+      }
+
+      target.reset();
+      renderCustomerTagFilterOptions();
+      renderTagSettings();
+      renderCustomerList();
+      setInlineMessage("tag-settings-message", result.message);
+      showFeedback("新标签已经加好了。");
+
+      if (currentView === "detail" && currentCustomerId) {
+        openCustomerDetail(currentCustomerId);
+      }
+    });
+
+    tagSettingsContent.addEventListener("click", (event) => {
+      const target = event.target;
+
+      if (!(target instanceof HTMLElement)) {
+        return;
+      }
+
+      const deleteButton = target.closest("[data-tag-delete]");
+
+      if (!(deleteButton instanceof HTMLElement)) {
+        return;
+      }
+
+      const tagName = deleteButton.dataset.tagDelete;
+      const categoryKey = deleteButton.dataset.tagCategory;
+
+      if (!tagName || !categoryKey) {
+        return;
+      }
+
+      const confirmed = confirmDeletion(`标签“${tagName}”`, "删掉后，这个标签会从客户详情、列表筛选和已有客户记录里一起移除。");
+
+      if (!confirmed) {
+        return;
+      }
+
+      deleteCustomerTag(tagName, categoryKey);
+      renderCustomerTagFilterOptions();
+      renderTagSettings();
+      renderCustomerList();
+      renderOverview();
+      renderWeekFocus();
+      setInlineMessage("tag-settings-message", "已删除。");
+      showFeedback("这个标签已经删除了。");
+
+      if (currentView === "detail" && currentCustomerId) {
+        openCustomerDetail(currentCustomerId);
+      }
+    });
+
+    followFilterGroup.addEventListener("click", (event) => {
+      const target = event.target;
+
+      if (!(target instanceof HTMLElement)) {
+        return;
+      }
+
+      const { followFilter } = target.dataset;
+
+      if (!followFilter) {
+        return;
+      }
+
+      currentListPage = 1;
+      setFollowFilter(followFilter);
+      renderCustomerList();
+    });
+
+    caseVisibilityFilterGroup.addEventListener("click", (event) => {
+      const target = event.target;
+
+      if (!(target instanceof HTMLElement)) {
+        return;
+      }
+
+      const { caseVisibility } = target.dataset;
+
+      if (!caseVisibility) {
+        return;
+      }
+
+      setCaseVisibilityFilter(caseVisibility);
+      renderCaseLibrary();
+    });
+
+    caseTagFilter.addEventListener("change", (event) => {
+      currentCaseTagFilter = event.target.value || "all";
+      renderCaseLibrary();
+    });
+
+    publicCaseTagFilter.addEventListener("change", (event) => {
+      currentPublicCaseTagFilter = event.target.value || "all";
+      renderPublicCases();
+    });
+
+    copyPublicCasesBtn.addEventListener("click", async (event) => {
+      const records = getPublicCaseRecords().filter((record) => {
+        const tags = Array.isArray(record.followUp.case_tags) ? record.followUp.case_tags : [];
+        return currentPublicCaseTagFilter === "all" || tags.includes(currentPublicCaseTagFilter);
+      });
+
+      if (!records.length) {
+        showFeedback("现在还没有可复制的可公开案例。", "warning");
+        return;
+      }
+
+      try {
+        await copyTextToClipboard(buildPublicCasesCopyText(records));
+        const originalText = event.currentTarget.textContent;
+        event.currentTarget.textContent = "已复制";
+        window.setTimeout(() => {
+          event.currentTarget.textContent = originalText;
+        }, 1200);
+      } catch (error) {
+        showFeedback("复制失败，请稍后重试。", "error");
+      }
+    });
+
+    overviewStats.addEventListener("click", (event) => {
+      const target = event.target;
+
+      if (!(target instanceof HTMLElement)) {
+        return;
+      }
+
+      const card = target.closest("[data-overview-action]");
+
+      if (!(card instanceof HTMLElement)) {
+        return;
+      }
+
+      const { overviewAction } = card.dataset;
+
+      if (overviewAction === "customers-all") {
+        openCustomerListWithFilter("all");
+      }
+
+      if (overviewAction === "customers-pending") {
+        openCustomerListWithFilter("due");
+      }
+
+      if (overviewAction === "cases-all") {
+        openCaseLibraryWithFilters("all", "all");
+      }
+
+      if (overviewAction === "cases-public") {
+        openCaseLibraryWithFilters("可公开", "all");
+      }
+    });
+
+    recentCustomers.addEventListener("click", (event) => {
+      const target = event.target;
+
+      if (!(target instanceof HTMLElement)) {
+        return;
+      }
+
+      const item = target.closest("[data-overview-customer-id]");
+
+      if (!(item instanceof HTMLElement) || !item.dataset.overviewCustomerId) {
+        return;
+      }
+
+      openCustomerDetail(item.dataset.overviewCustomerId);
+    });
+
+    recentCases.addEventListener("click", (event) => {
+      const target = event.target;
+
+      if (!(target instanceof HTMLElement)) {
+        return;
+      }
+
+      const item = target.closest("[data-overview-case-id]");
+
+      if (!(item instanceof HTMLElement)) {
+        return;
+      }
+
+      const caseId = item.dataset.overviewCaseId;
+      const customerId = item.dataset.overviewCaseCustomerId;
+
+      if (!caseId || !customerId) {
+        return;
+      }
+
+      openCaseDetail(customerId, caseId);
+    });
+
+    customerList.addEventListener("click", (event) => {
+      const target = event.target;
+
+      if (!(target instanceof HTMLElement)) {
+        return;
+      }
+
+      const pageAction = target.dataset.pageAction;
+
+      if (pageAction === "prev" && currentListPage > 1) {
+        currentListPage -= 1;
+        renderCustomerList();
+        return;
+      }
+
+      if (pageAction === "next") {
+        currentListPage += 1;
+        renderCustomerList();
+        return;
+      }
+
+      const { action, id } = target.dataset;
+
+      if (!action || !id) {
+        return;
+      }
+
+      if (action === "view") {
+        openCustomerDetail(id, "list");
+      }
+
+      if (action === "edit") {
+        openCustomerForEdit(id);
+      }
+
+      if (action === "delete") {
+        const confirmed = confirmDeletion("这位客户", "删除后，这份档案和相关记录会从当前浏览器中移除，之后无法恢复。");
+
+        if (confirmed) {
+          deleteCustomerRecord(id);
+          showFeedback("这位客户已经删除了。");
+        }
+      }
+    });
+
+    archivedCustomerList.addEventListener("click", (event) => {
+      const target = event.target;
+
+      if (!(target instanceof HTMLElement)) {
+        return;
+      }
+
+      const { archivedAction, id } = target.dataset;
+
+      if (!archivedAction || !id) {
+        return;
+      }
+
+      if (archivedAction === "view") {
+        openCustomerDetail(id, "archived");
+        return;
+      }
+
+      if (archivedAction === "restore") {
+        const select = archivedCustomerList.querySelector(`[data-archived-status-select="${id}"]`);
+        const nextStatus = select instanceof HTMLSelectElement ? select.value : "长期保养";
+        const restored = restoreArchivedCustomer(id, nextStatus);
+
+        if (restored) {
+          showFeedback("这位客户已经恢复到活跃列表了。");
+        }
+      }
+    });
+
+    caseLibraryList.addEventListener("click", (event) => {
+      const target = event.target;
+
+      if (!(target instanceof HTMLElement)) {
+        return;
+      }
+
+      const { caseAction, caseId, customerId } = target.dataset;
+
+      if (!caseAction || !customerId) {
+        return;
+      }
+
+      if (caseAction === "view" && caseId) {
+        openCaseDetail(customerId, caseId);
+      }
+
+      if (caseAction === "customer") {
+        openCustomerDetail(customerId);
+      }
+
+      if ((caseAction === "copy-internal" || caseAction === "copy-public") && caseId) {
+        const record = getAllCaseRecords().find((item) => item.customerId === customerId && item.id === caseId);
+
+        if (!record) {
+          return;
+        }
+
+        copyCaseSummary(record, caseAction === "copy-public" ? "public" : "internal", target);
+      }
+
+      if (caseAction === "delete" && caseId) {
+        const confirmed = confirmDeletion("这条案例", "删掉以后，这条内容不会再出现在案例库里，但客户资料和原始随访记录都会保留。");
+
+        if (!confirmed) {
+          return;
+        }
+
+        deleteCaseRecord(customerId, caseId);
+        showFeedback("这条案例已经移出案例库了。");
+      }
+    });
+
+    publicCasesList.addEventListener("click", (event) => {
+      const target = event.target;
+
+      if (!(target instanceof HTMLElement)) {
+        return;
+      }
+
+      const { publicCaseAction, caseId, customerId } = target.dataset;
+
+      if (!publicCaseAction || !caseId || !customerId) {
+        return;
+      }
+
+      if (publicCaseAction === "view") {
+        openCaseDetail(customerId, caseId);
+      }
+
+      if (publicCaseAction === "copy") {
+        const record = getPublicCaseRecords().find((item) => item.customerId === customerId && item.id === caseId);
+
+        if (!record) {
+          return;
+        }
+
+        copyCaseSummary(record, "public", target);
+      }
+    });
+
+    weekFocusSections.addEventListener("click", (event) => {
+      const target = event.target;
+
+      if (!(target instanceof HTMLElement)) {
+        return;
+      }
+
+      const actionButton = target.closest("[data-week-action]");
+
+      if (actionButton instanceof HTMLElement) {
+        const { weekAction } = actionButton.dataset;
+
+        if (weekAction === "week-customers") {
+          openCustomerListWithFilter("week");
+        }
+
+        if (weekAction === "overdue-customers") {
+          openCustomerListWithFilter("overdue");
+        }
+
+        if (weekAction === "week-cases") {
+          openCaseLibraryWithFilters("all", "all");
+        }
+
+        if (weekAction === "recent-followed") {
+          openCustomerListWithFilter("all");
+        }
+
+        if (weekAction === "public-cases") {
+          renderPublicCases();
+          switchView("publicCases");
+        }
+
+        return;
+      }
+
+      const customerItem = target.closest("[data-week-customer-id]");
+
+      if (customerItem instanceof HTMLElement && customerItem.dataset.weekCustomerId) {
+        openCustomerDetail(customerItem.dataset.weekCustomerId);
+        return;
+      }
+
+      const caseItem = target.closest("[data-week-case-id]");
+
+      if (caseItem instanceof HTMLElement && caseItem.dataset.weekCaseId && caseItem.dataset.weekCaseCustomerId) {
+        openCaseDetail(caseItem.dataset.weekCaseCustomerId, caseItem.dataset.weekCaseId);
+      }
+    });
+
+    form.addEventListener("change", (event) => {
+      if (event.target === genderSelect) {
+        updateGenderFields();
+      }
+
+      saveFormState();
+    });
+
+    window.addEventListener("pagehide", () => {
+      if (currentView === "form") {
+        saveFormState();
+      }
+    });
+
+    window.addEventListener("online", () => {
+      flushPendingCloudSync({ silent: true });
+    });
+
+    migrateLegacySingleRecord();
+    ensureSettings();
+    restoreFormState();
+    refreshAllDataViews();
+    updateGenderFields();
+    renderStep();
+    switchView("overview");
+    updateCloudSyncButtonState();
+    initializeCloudSync();
+  </script>
+</body>
+</html>
